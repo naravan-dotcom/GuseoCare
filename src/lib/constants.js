@@ -1,0 +1,48 @@
+export const MIN_PASSWORD_LENGTH = 6;
+
+export const PRACTICE_DAYS = Object.freeze([
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+  'Sabtu',
+  'Minggu',
+]);
+
+export const DAY_NAMES = Object.freeze([
+  'Minggu',
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+  'Sabtu',
+]);
+
+export const APPOINTMENT_STATUS = Object.freeze({
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  CANCELLED: 'cancelled',
+  DONE: 'done',
+});
+
+export const ACTIVE_APPOINTMENT_STATUSES = Object.freeze([
+  APPOINTMENT_STATUS.PENDING,
+  APPOINTMENT_STATUS.APPROVED,
+]);
+
+export const HISTORY_APPOINTMENT_STATUSES = Object.freeze([
+  APPOINTMENT_STATUS.DONE,
+  APPOINTMENT_STATUS.REJECTED,
+  APPOINTMENT_STATUS.CANCELLED,
+]);
+
+export const PRESCRIPTION_STATUS = Object.freeze({
+  WAITING: 'menunggu diproses',
+  READY: 'siap diambil',
+  TAKEN: 'sudah diambil',
+});
+
+export const MEDICINE_TYPES = Object.freeze(['biasa', 'keras']);
