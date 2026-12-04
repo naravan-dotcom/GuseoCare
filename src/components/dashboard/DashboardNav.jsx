@@ -3,13 +3,52 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { signOut } from 'next-auth/react';
-import { ArrowUpRight, ChevronRight, LogOut } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BarChart3,
+  Building2,
+  CalendarCheck2,
+  CalendarDays,
+  ChevronRight,
+  ClipboardList,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import { roleLabelFor } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+import { TooltipProvider } from '@/components/ui/tooltip';
+
+const TAB_ICONS = {
+  prescriptions: ClipboardList,
+  medicines: Package,
+  appointments: CalendarCheck2,
+  users: Users,
+  polis: Building2,
+  analytics: BarChart3,
+  queue: ClipboardList,
+  records: FileText,
+  schedules: CalendarDays,
+};
 
 function getInitials(name = '') {
   const cleaned = String(name).trim();
@@ -19,56 +58,39 @@ function getInitials(name = '') {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-function Brand({ compact = false }) {
+function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
-      <img
-        src="/guseocare-logo.png"
-        alt="Logo GuseoCare"
-        className={compact ? 'h-8 w-8 object-contain' : 'h-9 w-9 object-contain'}
-      />
-      <span
-        className={`font-extrabold tracking-tight ${
-          compact ? 'text-base' : 'text-lg'
-        }`}
-      >
-        <span className="text-slate-900">Guseo</span>
-        <span className="text-teal-600">Care</span>
+    <Link
+      href="/"
+      className="flex min-w-0 items-center gap-3 overflow-hidden group-data-[collapsible=icon]:hidden"
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200">
+        <img
+          src="/guseocare-logo.png"
+          alt="Logo GuseoCare"
+          className="size-8 object-contain"
+        />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-lg font-extrabold tracking-tight">
+          <span className="text-slate-900">Guseo</span>
+          <span className="text-teal-600">Care</span>
+        </span>
+        <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-500">
+          RS Pendidikan Universitas Guseo
+        </span>
       </span>
     </Link>
   );
 }
 
-function UserAvatar({ name, small = false }) {
+function UserAvatar({ name }) {
   return (
-    <Avatar className={small ? 'size-7' : 'size-10'}>
-      <AvatarFallback
-        className={cn(
-          'bg-teal-600 font-bold text-white',
-          small ? 'text-[10px]' : 'text-xs'
-        )}
-      >
+    <Avatar className="size-8 shrink-0 group-data-[collapsible=icon]:hidden">
+      <AvatarFallback className="bg-teal-600 text-[10px] font-bold text-white">
         {getInitials(name)}
       </AvatarFallback>
     </Avatar>
-  );
-}
-
-function CountBadge({ count, active = false }) {
-  if (typeof count !== 'number') return null;
-
-  return (
-    <Badge
-      variant="secondary"
-      className={cn(
-        'h-5 min-w-6 justify-center rounded-full px-1.5 text-[11px] font-bold',
-        active
-          ? 'bg-white/20 text-white hover:bg-white/20'
-          : 'bg-slate-100 text-slate-600 hover:bg-slate-100'
-      )}
-    >
-      {count}
-    </Badge>
   );
 }
 
@@ -86,143 +108,125 @@ export default function DashboardNav({ user, tabs, activeTab, onTabChange }) {
   }
 
   return (
-    <>
-      {/* Sidebar desktop */}
-      <aside className="hidden lg:block lg:w-64 lg:shrink-0">
-        <div className="sticky top-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 bg-slate-50 px-4 py-4">
-            <Brand />
-            <p className="mt-1 pl-[46px] text-[11px] font-medium text-slate-500">
-              RS Pendidikan Universitas Guseo
-            </p>
-          </div>
+    <TooltipProvider delayDuration={0}>
+      <Sidebar collapsible="icon" variant="sidebar">
+          <SidebarHeader className="gap-3 border-b border-sidebar-border px-4 py-3">
+            <div className="flex min-h-11 items-center justify-between gap-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+              <Brand />
+              <SidebarTrigger className="ml-auto shrink-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:ml-0" />
+            </div>
 
-          <div className="p-2">
-            <Link
-              href="/profile"
-              className="flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition hover:bg-slate-100"
-            >
-              <UserAvatar name={user?.name} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-slate-900">
-                  {user?.name}
-                </span>
-                <span className="mt-0.5 block text-[11px] font-medium text-slate-500">
-                  {roleLabel}
-                </span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-slate-400" />
-            </Link>
-          </div>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  size="lg"
+                  tooltip={`${user?.name || 'Pengguna'} - ${roleLabel}`}
+                  className="h-14 px-3 group-data-[collapsible=icon]:size-10!"
+                >
+                  <Link href="/profile">
+                    <UserAvatar name={user?.name} />
+                    <UserRound className="hidden size-4 group-data-[collapsible=icon]:block" />
+                    <span className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
+                      <span className="truncate text-sm font-semibold">
+                        {user?.name}
+                      </span>
+                      <span className="truncate text-[11px] text-slate-500">
+                        {roleLabel}
+                      </span>
+                    </span>
+                    <ChevronRight className="ml-auto size-4 shrink-0 text-slate-400 group-data-[collapsible=icon]:hidden" />
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarHeader>
 
-          <Separator />
+          <SidebarContent className="px-3 py-3">
+            <SidebarGroup className="px-3 py-3">
+              <SidebarGroupLabel className="px-3 text-[11px]">Menu {roleLabel}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu className="gap-2">
+                  {tabs.map((tab) => {
+                    const Icon = TAB_ICONS[tab.id] || LayoutDashboard;
+                    const isActive = activeTab === tab.id;
 
-          <div className="px-2 py-2">
-            <p className="px-2 pb-1.5 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Menu {roleLabel}
-            </p>
-            <nav className="space-y-1">
-              {tabs.map((tab) => {
-                const isActive = activeTab === tab.id;
+                    return (
+                      <SidebarMenuItem key={tab.id}>
+                        <SidebarMenuButton
+                          type="button"
+                          isActive={isActive}
+                          onClick={() => onTabChange(tab.id)}
+                          tooltip={
+                            typeof tab.count === 'number'
+                              ? `${tab.label} (${tab.count})`
+                              : tab.label
+                          }
+                          className={cn(
+                            'h-11 rounded-xl px-4 text-[15px] font-semibold group-data-[collapsible=icon]:size-10!',
+                            typeof tab.count === 'number' && 'pr-12',
+                            isActive
+                              ? 'bg-teal-600 text-white hover:bg-teal-700 hover:text-white data-active:bg-teal-600 data-active:text-white active:bg-teal-700 active:text-white'
+                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          )}
+                        >
+                          <Icon className="size-4 shrink-0" />
+                          <span className="truncate group-data-[collapsible=icon]:hidden">
+                            {tab.label}
+                          </span>
+                        </SidebarMenuButton>
 
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => onTabChange(tab.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={cn(
-                      'flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition',
-                      isActive
-                        ? 'bg-teal-600 text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                    )}
-                  >
-                    <span className="leading-snug">{tab.label}</span>
-                    <CountBadge count={tab.count} active={isActive} />
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
+                        {typeof tab.count === 'number' && (
+                          <SidebarMenuBadge
+                            className={cn(
+                              'rounded-full',
+                              isActive
+                                ? 'bg-white/20 text-white'
+                                : 'bg-slate-100 text-slate-600'
+                            )}
+                          >
+                            {tab.count}
+                          </SidebarMenuBadge>
+                        )}
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
 
-          <Separator />
+          <SidebarFooter className="gap-2 border-t border-sidebar-border p-3">
+            <SidebarMenu className="gap-2">
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Lihat Situs" className="h-11 rounded-xl px-4 group-data-[collapsible=icon]:size-10!">
+                  <Link href="/">
+                    <ArrowUpRight className="size-4 shrink-0" />
+                    <span className="truncate group-data-[collapsible=icon]:hidden">
+                      Lihat Situs
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  type="button"
+                  tooltip="Keluar"
+                  disabled={loading}
+                  onClick={handleLogout}
+                  className="h-11 rounded-xl px-4 text-rose-600 hover:bg-rose-50 hover:text-rose-700 group-data-[collapsible=icon]:size-10!"
+                >
+                  <LogOut className="size-4 shrink-0" />
+                  <span className="truncate group-data-[collapsible=icon]:hidden">
+                    {loading ? 'Keluar...' : 'Keluar'}
+                  </span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
 
-          <div className="space-y-1 p-2">
-            <Button
-              asChild
-              variant="ghost"
-              className="h-9 w-full justify-start gap-2 px-3.5 font-medium text-slate-600"
-            >
-              <Link href="/">
-                <ArrowUpRight className="size-4" />
-                Lihat Situs
-              </Link>
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={handleLogout}
-              disabled={loading}
-              className="h-9 w-full justify-start gap-2 px-3.5 font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-            >
-              <LogOut className="size-4" />
-              {loading ? 'Keluar...' : 'Keluar'}
-            </Button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Header + navigasi mobile */}
-      <div className="lg:hidden">
-        <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm">
-          <Brand compact />
-          <div className="flex items-center gap-1.5">
-            <Link
-              href="/profile"
-              className="flex items-center gap-2 rounded-full border border-slate-200 py-1 pl-1 pr-2.5 text-xs font-semibold text-slate-700 transition hover:border-teal-500 hover:text-teal-700"
-            >
-              <UserAvatar name={user?.name} small />
-              <span className="max-w-[90px] truncate">{user?.name}</span>
-            </Link>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleLogout}
-              disabled={loading}
-              className="h-7 px-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-            >
-              {loading ? '...' : 'Keluar'}
-            </Button>
-          </div>
-        </div>
-
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          Menu {roleLabel}
-        </p>
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onTabChange(tab.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition',
-                  isActive
-                    ? 'border-teal-600 bg-teal-600 text-white'
-                    : 'border-slate-300 bg-white text-slate-600 hover:border-teal-500 hover:text-teal-700'
-                )}
-              >
-                {tab.label}
-                <CountBadge count={tab.count} active={isActive} />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </>
+          <SidebarRail />
+      </Sidebar>
+    </TooltipProvider>
   );
 }

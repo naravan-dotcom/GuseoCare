@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import StatusBadge from '@/components/StatusBadge';
 import DashboardNav from '@/components/dashboard/DashboardNav';
+import DashboardTopbar from '@/components/dashboard/DashboardTopbar';
 import ConfirmModal from '@/components/ConfirmModal';
+import DataPagination from '@/components/DataPagination';
 import UserManagementTab from '@/components/admin/UserManagementTab';
 import PoliManagementTab from '@/components/admin/PoliManagementTab';
 import AnalyticsReportTab from '@/components/admin/AnalyticsReportTab';
@@ -37,6 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import {
   Table,
   TableBody,
@@ -46,6 +49,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
+
+const PAGE_SIZE = 10;
 
 export default function AdminDashboard({
   user,
@@ -79,10 +84,13 @@ export default function AdminDashboard({
 
   // Filter states
   const [prsFilter, setPrsFilter] = useState('all');
+  const [prsPage, setPrsPage] = useState(1);
   const [aptFilter, setAptFilter] = useState('all');
+  const [aptPage, setAptPage] = useState(1);
   const [medSearch, setMedSearch] = useState('');
   const [medStockFilter, setMedStockFilter] = useState('all');
   const [medSort, setMedSort] = useState('name-asc');
+  const [medPage, setMedPage] = useState(1);
 
   // Action states Resep
   const [processingPrsId, setProcessingPrsId] = useState(null);
@@ -171,6 +179,39 @@ export default function AdminDashboard({
     () => filterAppointmentsByStatus(appointments, aptFilter),
     [appointments, aptFilter]
   );
+
+  const prsTotalPages = Math.max(1, Math.ceil(visiblePrescriptions.length / PAGE_SIZE));
+  const prsCurrentPage = Math.min(prsPage, prsTotalPages);
+  const pagedPrescriptions = visiblePrescriptions.slice(
+    (prsCurrentPage - 1) * PAGE_SIZE,
+    prsCurrentPage * PAGE_SIZE
+  );
+
+  const medTotalPages = Math.max(1, Math.ceil(visibleMedicines.length / PAGE_SIZE));
+  const medCurrentPage = Math.min(medPage, medTotalPages);
+  const pagedMedicines = visibleMedicines.slice(
+    (medCurrentPage - 1) * PAGE_SIZE,
+    medCurrentPage * PAGE_SIZE
+  );
+
+  const aptTotalPages = Math.max(1, Math.ceil(visibleAppointments.length / PAGE_SIZE));
+  const aptCurrentPage = Math.min(aptPage, aptTotalPages);
+  const pagedAppointments = visibleAppointments.slice(
+    (aptCurrentPage - 1) * PAGE_SIZE,
+    aptCurrentPage * PAGE_SIZE
+  );
+
+  useEffect(() => {
+    setPrsPage(1);
+  }, [prsFilter]);
+
+  useEffect(() => {
+    setAptPage(1);
+  }, [aptFilter]);
+
+  useEffect(() => {
+    setMedPage(1);
+  }, [medSearch, medStockFilter, medSort]);
 
   // Handler Update Status Resep Farmasi
   async function handleUpdatePrescriptionStatus(prsId, nextStatus) {
@@ -387,17 +428,24 @@ export default function AdminDashboard({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 pt-8 sm:px-6 lg:flex-row lg:items-start lg:px-8">
-        <DashboardNav
-          user={user}
-          tabs={tabs}
-          activeTab={activeTab}
-          onTabChange={changeTab}
-        />
+    <SidebarProvider
+      defaultOpen
+      className="h-svh overflow-hidden bg-slate-50 text-slate-900"
+      style={{ '--sidebar-width': '18rem', '--sidebar-width-icon': '4.5rem' }}
+    >
+      <DashboardNav
+        user={user}
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabChange={changeTab}
+      />
+
+      <SidebarInset className="h-svh min-w-0 overflow-hidden bg-slate-50">
+        <DashboardTopbar tabs={tabs} activeTab={activeTab} />
 
         {/* Konten Utama */}
-        <main className="min-w-0 flex-1">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
         {/* TAB 1: ANTREAN RESEP FARMASI */}
         {activeTab === 'prescriptions' && (
           <div className="space-y-5">
@@ -468,7 +516,7 @@ export default function AdminDashboard({
               </div>
             ) : (
               <div className="grid gap-5">
-                {visiblePrescriptions.map((prs) => {
+                {pagedPrescriptions.map((prs) => {
                   const hasStockIssue =
                     prs.status === 'menunggu diproses' &&
                     Array.isArray(prs.items) &&
@@ -616,6 +664,13 @@ export default function AdminDashboard({
                 })}
               </div>
             )}
+            <DataPagination
+              page={prsCurrentPage}
+              totalPages={prsTotalPages}
+              onPageChange={setPrsPage}
+              totalItems={visiblePrescriptions.length}
+              pageSize={PAGE_SIZE}
+            />
           </div>
         )}
 
@@ -731,7 +786,7 @@ export default function AdminDashboard({
                       </TableCell>
                     </TableRow>
                   ) : (
-                    visibleMedicines.map((med) => {
+                    pagedMedicines.map((med) => {
                       const stock = Number(med.stock);
                       const isLow = stock <= 10;
                       return (
@@ -793,6 +848,13 @@ export default function AdminDashboard({
                   )}
                 </TableBody>
               </Table>
+              <DataPagination
+                page={medCurrentPage}
+                totalPages={medTotalPages}
+                onPageChange={setMedPage}
+                totalItems={visibleMedicines.length}
+                pageSize={PAGE_SIZE}
+              />
             </div>
           </div>
         )}
@@ -882,7 +944,7 @@ export default function AdminDashboard({
                       </TableCell>
                     </TableRow>
                   ) : (
-                    visibleAppointments.map((apt) => (
+                    pagedAppointments.map((apt) => (
                       <TableRow key={apt.apt_id} className="border-slate-200 hover:bg-slate-50/70">
                         <TableCell className="px-5 py-3.5 font-bold text-slate-700">
                           #{apt.apt_id}
@@ -950,6 +1012,13 @@ export default function AdminDashboard({
                   )}
                 </TableBody>
               </Table>
+              <DataPagination
+                page={aptCurrentPage}
+                totalPages={aptTotalPages}
+                onPageChange={setAptPage}
+                totalItems={visibleAppointments.length}
+                pageSize={PAGE_SIZE}
+              />
             </div>
           </div>
         )}
@@ -976,8 +1045,9 @@ export default function AdminDashboard({
             polis={polis}
             users={users}/>
         )}
-        </main>
-      </div>
+          </div>
+        </div>
+      </SidebarInset>
 
       {/* MODAL TAMBAH / EDIT OBAT */}
       <Dialog open={medModalOpen} onOpenChange={setMedModalOpen}>
@@ -1167,6 +1237,6 @@ export default function AdminDashboard({
         onCancel={() => setDeleteMedTarget(null)}
         onConfirm={handleConfirmDeleteMedicine}
       />
-    </div>
+    </SidebarProvider>
   );
 }

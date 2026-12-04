@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import DataPagination from '@/components/DataPagination';
 import {
   Table,
   TableBody,
@@ -10,6 +11,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
+const PAGE_SIZE = 10;
+
 export default function AnalyticsReportTab({
   appointments = [],
   prescriptions = [],
@@ -17,6 +20,7 @@ export default function AnalyticsReportTab({
   polis = [],
   users = [],
 }) {
+  const [doctorPage, setDoctorPage] = useState(1);
   // 1. Ringkasan KPI Utama
   const summary = useMemo(() => {
     const totalAppointments = appointments.length;
@@ -134,6 +138,17 @@ export default function AnalyticsReportTab({
           doc.total > 0 ? Math.round((doc.done / doc.total) * 100) : 0,
       }))
       .sort((a, b) => b.done - a.done || b.total - a.total);
+  }, [appointments]);
+
+  const doctorTotalPages = Math.max(1, Math.ceil(doctorReport.length / PAGE_SIZE));
+  const doctorCurrentPage = Math.min(doctorPage, doctorTotalPages);
+  const pagedDoctors = doctorReport.slice(
+    (doctorCurrentPage - 1) * PAGE_SIZE,
+    doctorCurrentPage * PAGE_SIZE
+  );
+
+  useEffect(() => {
+    setDoctorPage(1);
   }, [appointments]);
 
   // 4. Laporan Penggunaan Obat
@@ -396,7 +411,7 @@ export default function AnalyticsReportTab({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {doctorReport.map((doc) => (
+                {pagedDoctors.map((doc) => (
                   <TableRow
                     key={doc.doctorName}
                     className="border-slate-200 hover:bg-slate-50/70"
@@ -436,6 +451,13 @@ export default function AnalyticsReportTab({
                 ))}
               </TableBody>
             </Table>
+            <DataPagination
+              page={doctorCurrentPage}
+              totalPages={doctorTotalPages}
+              onPageChange={setDoctorPage}
+              totalItems={doctorReport.length}
+              pageSize={PAGE_SIZE}
+            />
           </div>
         )}
       </div>

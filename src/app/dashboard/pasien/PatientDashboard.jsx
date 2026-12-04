@@ -21,6 +21,7 @@ import {
   updateAppointmentAction,
 } from '@/app/actions/appointments';
 import ConfirmModal from '@/components/ConfirmModal';
+import DataPagination from '@/components/DataPagination';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,8 @@ import {
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 
+const PAGE_SIZE = 10;
+
 export default function PatientDashboard({
   user,
   doctors,
@@ -80,6 +83,8 @@ export default function PatientDashboard({
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab]);
   const [aptFilter, setAptFilter] = useState('all'); // 'all' | 'active' | 'history'
+  const [aptPage, setAptPage] = useState(1);
+  const [recordsPage, setRecordsPage] = useState(1);
 
   // Form Booking State
   const [selectedPoli, setSelectedPoli] = useState('Semua');
@@ -151,6 +156,25 @@ export default function PatientDashboard({
     () => countAppointments(appointments),
     [appointments]
   );
+
+  const aptTotalPages = Math.max(1, Math.ceil(visibleAppointments.length / PAGE_SIZE));
+  const aptCurrentPage = Math.min(aptPage, aptTotalPages);
+  const pagedAppointments = visibleAppointments.slice(
+    (aptCurrentPage - 1) * PAGE_SIZE,
+    aptCurrentPage * PAGE_SIZE
+  );
+
+  const recordsTotalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
+  const recordsCurrentPage = Math.min(recordsPage, recordsTotalPages);
+  const pagedRecords = records.slice(
+    (recordsCurrentPage - 1) * PAGE_SIZE,
+    recordsCurrentPage * PAGE_SIZE
+  );
+
+  useEffect(() => {
+    setAptPage(1);
+  }, [aptFilter]);
+
   const activeAppointmentsCount = appointmentCounts.active;
   const historyAppointmentsCount = appointmentCounts.history;
 
@@ -713,7 +737,7 @@ export default function PatientDashboard({
               </div>
             ) : (
               <div className="grid gap-4">
-                {visibleAppointments.map((apt, idx) => {
+                {pagedAppointments.map((apt, idx) => {
                   const isNearestActive =
                     idx === 0 &&
                     (apt.status === 'pending' || apt.status === 'approved');
@@ -797,6 +821,13 @@ export default function PatientDashboard({
                 })}
               </div>
             )}
+            <DataPagination
+              page={aptCurrentPage}
+              totalPages={aptTotalPages}
+              onPageChange={setAptPage}
+              totalItems={visibleAppointments.length}
+              pageSize={PAGE_SIZE}
+            />
           </div>
         )}
 
@@ -831,7 +862,7 @@ export default function PatientDashboard({
               </div>
             ) : (
               <div className="grid gap-6">
-                {records.map((rec) => (
+                {pagedRecords.map((rec) => (
                   <div
                     key={rec.mr_id}
                     className="rounded-2xl border border-slate-200 bg-white p-6"
@@ -953,6 +984,13 @@ export default function PatientDashboard({
                 ))}
               </div>
             )}
+            <DataPagination
+              page={recordsCurrentPage}
+              totalPages={recordsTotalPages}
+              onPageChange={setRecordsPage}
+              totalItems={records.length}
+              pageSize={PAGE_SIZE}
+            />
           </div>
         )}
       </main>

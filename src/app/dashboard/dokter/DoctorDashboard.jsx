@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import StatusBadge from '@/components/StatusBadge';
 import DashboardNav from '@/components/dashboard/DashboardNav';
+import DashboardTopbar from '@/components/dashboard/DashboardTopbar';
 import ScheduleManagementTab from '@/components/dokter/ScheduleManagementTab';
 import { printMedicalRecordPDF } from '@/lib/printMedicalRecord';
 import { formatDateID } from '@/lib/format';
@@ -14,6 +15,7 @@ import {
 } from '@/lib/domain/appointments';
 import { updateAppointmentAction } from '@/app/actions/appointments';
 import { createMedicalRecordAction } from '@/app/actions/medicalRecords';
+import DataPagination from '@/components/DataPagination';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,7 +35,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Textarea } from '@/components/ui/textarea';
+
+const PAGE_SIZE = 10;
 
 export default function DoctorDashboard({
   user,
@@ -64,6 +69,8 @@ export default function DoctorDashboard({
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab]);
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'pending' | 'approved' | 'history'
+  const [queuePage, setQueuePage] = useState(1);
+  const [recordsPage, setRecordsPage] = useState(1);
   const [actionLoadingId, setActionLoadingId] = useState(null);
 
   // Modal Tolak Janji Temu
@@ -95,6 +102,25 @@ export default function DoctorDashboard({
     () => countAppointments(appointments),
     [appointments]
   );
+
+  const queueTotalPages = Math.max(1, Math.ceil(visibleAppointments.length / PAGE_SIZE));
+  const queueCurrentPage = Math.min(queuePage, queueTotalPages);
+  const pagedAppointments = visibleAppointments.slice(
+    (queueCurrentPage - 1) * PAGE_SIZE,
+    queueCurrentPage * PAGE_SIZE
+  );
+
+  const recordsTotalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
+  const recordsCurrentPage = Math.min(recordsPage, recordsTotalPages);
+  const pagedRecords = records.slice(
+    (recordsCurrentPage - 1) * PAGE_SIZE,
+    recordsCurrentPage * PAGE_SIZE
+  );
+
+  useEffect(() => {
+    setQueuePage(1);
+  }, [statusFilter]);
+
   const pendingCount = appointmentCounts.pending;
   const approvedCount = appointmentCounts.approved;
   const doneCount = appointmentCounts.done;
@@ -241,7 +267,22 @@ export default function DoctorDashboard({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <SidebarProvider
+      defaultOpen
+      className="h-svh overflow-hidden bg-slate-50 text-slate-900"
+      style={{ '--sidebar-width': '18rem', '--sidebar-width-icon': '4.5rem' }}
+    >
+      <DashboardNav
+        user={user}
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabChange={changeTab}
+      />
+
+      <SidebarInset className="h-svh min-w-0 overflow-hidden bg-slate-50">
+        <DashboardTopbar tabs={tabs} activeTab={activeTab} />
+
+        <div className="min-h-0 flex-1 overflow-y-auto">
       {/* Header Portal Dokter */}
       <section className="border-b border-slate-800 bg-slate-900 py-10 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -289,16 +330,7 @@ export default function DoctorDashboard({
         </div>
       </section>
 
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 pt-8 sm:px-6 lg:flex-row lg:items-start lg:px-8">
-        <DashboardNav
-          user={user}
-          tabs={tabs}
-          activeTab={activeTab}
-          onTabChange={changeTab}
-        />
-
-        {/* Konten Utama */}
-        <main className="min-w-0 flex-1">
+      <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
         {/* TAB 1: ANTREAN & KONFIRMASI */}
         {activeTab === 'queue' && (
           <div className="space-y-5">
@@ -346,7 +378,7 @@ export default function DoctorDashboard({
               </div>
             ) : (
               <div className="grid gap-4">
-                {visibleAppointments.map((apt) => (
+                {pagedAppointments.map((apt) => (
                   <div
                     key={apt.apt_id}
                     className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 md:flex-row md:items-center"
@@ -422,6 +454,13 @@ export default function DoctorDashboard({
                 ))}
               </div>
             )}
+            <DataPagination
+              page={queueCurrentPage}
+              totalPages={queueTotalPages}
+              onPageChange={setQueuePage}
+              totalItems={visibleAppointments.length}
+              pageSize={PAGE_SIZE}
+            />
           </div>
         )}
 
@@ -443,7 +482,7 @@ export default function DoctorDashboard({
               </div>
             ) : (
               <div className="grid gap-6">
-                {records.map((rec) => (
+                {pagedRecords.map((rec) => (
                   <div
                     key={rec.mr_id}
                     className="rounded-2xl border border-slate-200 bg-white p-6"
@@ -546,6 +585,13 @@ export default function DoctorDashboard({
                 ))}
               </div>
             )}
+            <DataPagination
+              page={recordsCurrentPage}
+              totalPages={recordsTotalPages}
+              onPageChange={setRecordsPage}
+              totalItems={records.length}
+              pageSize={PAGE_SIZE}
+            />
           </div>
         )}
 
@@ -556,8 +602,9 @@ export default function DoctorDashboard({
             onRefresh={refreshData}
           />
         )}
-        </main>
+        </div>
       </div>
+      </SidebarInset>
 
       {/* MODAL TOLAK JANJI TEMU */}
       <Dialog
@@ -794,6 +841,6 @@ export default function DoctorDashboard({
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+    </SidebarProvider>
   );
 }
