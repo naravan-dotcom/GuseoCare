@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import StatusBadge from '@/components/StatusBadge';
+import DashboardNav from '@/components/dashboard/DashboardNav';
 import ConfirmModal from '@/components/ConfirmModal';
 import UserManagementTab from '@/components/admin/UserManagementTab';
 import PoliManagementTab from '@/components/admin/PoliManagementTab';
@@ -52,8 +53,8 @@ export default function AdminDashboard({
   const [prsFilter, setPrsFilter] = useState('all');
   const [aptFilter, setAptFilter] = useState('all');
   const [medSearch, setMedSearch] = useState('');
-  const [medStockFilter, setMedStockFilter] = useState('all'); 
-  const [medSort, setMedSort] = useState('name-asc'); 
+  const [medStockFilter, setMedStockFilter] = useState('all');
+  const [medSort, setMedSort] = useState('name-asc');
 
   // Action states Resep
   const [processingPrsId, setProcessingPrsId] = useState(null);
@@ -325,9 +326,41 @@ export default function AdminDashboard({
     }
   }
 
+  const tabs = [
+    {
+      id: 'prescriptions',
+      label: 'Antrean Resep Farmasi',
+      count: prescriptions.length,
+    },
+    {
+      id: 'medicines',
+      label: 'Manajemen Stok Obat',
+      count: medicines.length,
+    },
+    {
+      id: 'appointments',
+      label: 'Verifikasi & Monitoring Janji',
+      count: appointments.length,
+    },
+    {
+      id: 'users',
+      label: 'Manajemen Pengguna',
+      count: users.length,
+    },
+    {
+      id: 'polis',
+      label: 'Manajemen Poli',
+      count: polis.length,
+    },
+    {
+      id: 'analytics',
+      label: 'Laporan & Analitik',
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Navbar user={user} />
+      <Navbar user={user} variant="app" />
 
       {/* Header Portal Admin & Farmasi */}
       <section className="border-b border-slate-800 bg-slate-900 py-10 text-white">
@@ -345,100 +378,56 @@ export default function AdminDashboard({
                 pengguna, poliklinik, dan verifikasi janji temu rumah sakit.
               </p>
             </div>
+          </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
-                <span className="block text-xs font-medium text-slate-400">
-                  Janji Pending
-                </span>
-                <span className="mt-0.5 block text-2xl font-bold text-amber-400">
-                  {pendingAptCount}
-                </span>
-              </div>
-              <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
-                <span className="block text-xs font-medium text-slate-400">
-                  Resep Menunggu
-                </span>
-                <span className="mt-0.5 block text-2xl font-bold text-sky-400">
-                  {waitingPrsCount}
-                </span>
-              </div>
-              <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
-                <span className="block text-xs font-medium text-slate-400">
-                  Siap Diambil
-                </span>
-                <span className="mt-0.5 block text-2xl font-bold text-teal-400">
-                  {readyPrsCount}
-                </span>
-              </div>
-              <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
-                <span className="block text-xs font-medium text-slate-400">
-                  Total Pengguna
-                </span>
-                <span className="mt-0.5 block text-2xl font-bold text-white">
-                  {users.length}
-                </span>
-              </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
+              <span className="block text-xs font-medium text-slate-400">
+                Janji Pending
+              </span>
+              <span className="mt-0.5 block text-2xl font-bold text-amber-400">
+                {pendingAptCount}
+              </span>
+            </div>
+            <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
+              <span className="block text-xs font-medium text-slate-400">
+                Resep Menunggu
+              </span>
+              <span className="mt-0.5 block text-2xl font-bold text-sky-400">
+                {waitingPrsCount}
+              </span>
+            </div>
+            <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
+              <span className="block text-xs font-medium text-slate-400">
+                Siap Diambil
+              </span>
+              <span className="mt-0.5 block text-2xl font-bold text-teal-400">
+                {readyPrsCount}
+              </span>
+            </div>
+            <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
+              <span className="block text-xs font-medium text-slate-400">
+                Total Pengguna
+              </span>
+              <span className="mt-0.5 block text-2xl font-bold text-white">
+                {users.length}
+              </span>
             </div>
           </div>
+
         </div>
       </section>
 
-      {/* Sub-Navigasi Tab */}
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6 lg:px-8">
-          {[
-            {
-              id: 'prescriptions',
-              label: `Antrean Resep Farmasi (${prescriptions.length})`,
-            },
-            {
-              id: 'medicines',
-              label: `Manajemen Stok Obat (${medicines.length})`,
-            },
-            {
-              id: 'appointments',
-              label: `Verifikasi & Monitoring Janji (${appointments.length})`,
-            },
-            {
-              id: 'users',
-              label: `Manajemen Pengguna (${users.length})`,
-            },
-            {
-              id: 'polis',
-              label: `Manajemen Poli (${polis.length})`,
-            },
-            { 
-              id: 'analytics', 
-              label: 'Laporan & Analitik' 
-            },
-          ].map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => changeTab(tab.id)}
-                className={`relative whitespace-nowrap py-4 text-sm font-semibold transition-colors ${
-                  isActive
-                    ? 'text-teal-600'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {tab.label}
-                <span
-                  className={`absolute bottom-0 left-0 right-0 h-0.5 bg-teal-600 transition-transform duration-200 ${
-                    isActive ? 'scale-x-100' : 'scale-x-0'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 pt-8 sm:px-6 lg:flex-row lg:items-start lg:px-8">
+        <DashboardNav
+          user={user}
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={changeTab}
+        />
 
-      {/* Konten Utama */}
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        {/* Konten Utama */}
+        <main className="min-w-0 flex-1">
         {/* TAB 1: ANTREAN RESEP FARMASI */}
         {activeTab === 'prescriptions' && (
           <div className="space-y-5">
@@ -968,7 +957,8 @@ export default function AdminDashboard({
             polis={polis}
             users={users}/>
         )}
-      </main>
+        </main>
+      </div>
 
       {/* MODAL TAMBAH / EDIT OBAT */}
       {medModalOpen && (

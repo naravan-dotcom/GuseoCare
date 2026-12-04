@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import StatusBadge from '@/components/StatusBadge';
+import DashboardNav from '@/components/dashboard/DashboardNav';
 import ScheduleManagementTab from '@/components/dokter/ScheduleManagementTab';
 import { printMedicalRecordPDF } from '@/lib/printMedicalRecord';
 import { formatDateID } from '@/lib/format';
@@ -202,9 +203,27 @@ export default function DoctorDashboard({
     }
   }
 
+  const tabs = [
+    {
+      id: 'queue',
+      label: 'Antrean & Konfirmasi',
+      count: appointments.length,
+    },
+    {
+      id: 'records',
+      label: 'Riwayat Pemeriksaan',
+      count: records.length,
+    },
+    {
+      id: 'schedules',
+      label: 'Jadwal Praktik Saya',
+      count: schedules.length,
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Navbar user={user} />
+      <Navbar user={user} variant="app" />
 
       {/* Header Portal Dokter */}
       <section className="border-b border-slate-800 bg-slate-900 py-10 text-white">
@@ -253,40 +272,16 @@ export default function DoctorDashboard({
         </div>
       </section>
 
-      {/* Sub-Navigasi Tab */}
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6 lg:px-8">
-          {[
-            { id: 'queue', label: `Antrean & Konfirmasi (${appointments.length})` },
-            { id: 'records', label: `Riwayat Pemeriksaan (${records.length})` },
-            { id: 'schedules', label: `Jadwal Praktik Saya (${schedules.length})` },
-          ].map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => changeTab(tab.id)}
-                className={`relative whitespace-nowrap py-4 text-sm font-semibold transition-colors ${
-                  isActive
-                    ? 'text-teal-600'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {tab.label}
-                <span
-                  className={`absolute bottom-0 left-0 right-0 h-0.5 bg-teal-600 transition-transform duration-200 ${
-                    isActive ? 'scale-x-100' : 'scale-x-0'
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 pt-8 sm:px-6 lg:flex-row lg:items-start lg:px-8">
+        <DashboardNav
+          user={user}
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={changeTab}
+        />
 
-      {/* Konten Utama */}
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        {/* Konten Utama */}
+        <main className="min-w-0 flex-1">
         {/* TAB 1: ANTREAN & KONFIRMASI */}
         {activeTab === 'queue' && (
           <div className="space-y-5">
@@ -540,7 +535,8 @@ export default function DoctorDashboard({
             onRefresh={refreshData}
           />
         )}
-      </main>
+        </main>
+      </div>
 
       {/* MODAL TOLAK JANJI TEMU */}
       {rejectTarget && (

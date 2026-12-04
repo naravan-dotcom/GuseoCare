@@ -15,7 +15,7 @@ function getInitials(name = '') {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-export default function ProfileMenu({ user }) {
+export default function ProfileMenu({ user, showDashboardMenu = true }) {
   const pathname = usePathname();
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -104,21 +104,23 @@ export default function ProfileMenu({ user }) {
             </p>
           </div>
 
-          <div className="py-1">
-            <p className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Menu Dashboard
-            </p>
-            {dashboardMenus.map((item) => (
-              <Link
-                key={item.id}
-                role="menuitem"
-                href={`${dashboardHref}?tab=${item.id}`}
-                className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-700"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+          {showDashboardMenu && (
+            <div className="py-1">
+              <p className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Menu Dashboard
+              </p>
+              {dashboardMenus.map((item) => (
+                <Link
+                  key={item.id}
+                  role="menuitem"
+                  href={`${dashboardHref}?tab=${item.id}`}
+                  className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-700"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          )}
 
           <div className="border-t border-slate-100 py-1">
             <Link
