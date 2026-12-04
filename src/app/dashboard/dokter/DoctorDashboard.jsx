@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Navbar from '@/components/Navbar';
 import StatusBadge from '@/components/StatusBadge';
 import DashboardNav from '@/components/dashboard/DashboardNav';
 import ScheduleManagementTab from '@/components/dokter/ScheduleManagementTab';
@@ -223,8 +222,6 @@ export default function DoctorDashboard({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Navbar user={user} variant="app" />
-
       {/* Header Portal Dokter */}
       <section className="border-b border-slate-800 bg-slate-900 py-10 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

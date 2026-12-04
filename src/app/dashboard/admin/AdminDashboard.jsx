@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Navbar from '@/components/Navbar';
 import StatusBadge from '@/components/StatusBadge';
 import DashboardNav from '@/components/dashboard/DashboardNav';
 import ConfirmModal from '@/components/ConfirmModal';
@@ -360,64 +359,6 @@ export default function AdminDashboard({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Navbar user={user} variant="app" />
-
-      {/* Header Portal Admin & Farmasi */}
-      <section className="border-b border-slate-800 bg-slate-900 py-10 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-teal-400">
-                Portal Administrasi &amp; Instalasi Farmasi
-              </p>
-              <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Dashboard Operasional, {user?.name}
-              </h1>
-              <p className="mt-1 text-sm text-slate-300">
-                Kelola antrean penyiapan resep dokter, inventaris stok obat farmasi,
-                pengguna, poliklinik, dan verifikasi janji temu rumah sakit.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
-              <span className="block text-xs font-medium text-slate-400">
-                Janji Pending
-              </span>
-              <span className="mt-0.5 block text-2xl font-bold text-amber-400">
-                {pendingAptCount}
-              </span>
-            </div>
-            <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
-              <span className="block text-xs font-medium text-slate-400">
-                Resep Menunggu
-              </span>
-              <span className="mt-0.5 block text-2xl font-bold text-sky-400">
-                {waitingPrsCount}
-              </span>
-            </div>
-            <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
-              <span className="block text-xs font-medium text-slate-400">
-                Siap Diambil
-              </span>
-              <span className="mt-0.5 block text-2xl font-bold text-teal-400">
-                {readyPrsCount}
-              </span>
-            </div>
-            <div className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-3">
-              <span className="block text-xs font-medium text-slate-400">
-                Total Pengguna
-              </span>
-              <span className="mt-0.5 block text-2xl font-bold text-white">
-                {users.length}
-              </span>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-10 pt-8 sm:px-6 lg:flex-row lg:items-start lg:px-8">
         <DashboardNav
           user={user}
