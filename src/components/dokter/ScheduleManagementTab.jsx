@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
 import ConfirmModal from '@/components/ConfirmModal';
 import { PRACTICE_DAYS } from '@/lib/constants';
 import { formatEndTime } from '@/lib/format';
@@ -9,6 +10,27 @@ import {
   deleteScheduleAction,
   updateScheduleAction,
 } from '@/app/actions/schedules';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function ScheduleManagementTab({ schedules, onRefresh }) {
   const [feedback, setFeedback] = useState({ type: '', message: '' });
@@ -115,25 +137,29 @@ export default function ScheduleManagementTab({ schedules, onRefresh }) {
             <strong>30 menit</strong> dan tidak boleh tumpang tindih.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700"
-        >
-          + Tambah Slot Jadwal
-        </button>
+        <Button onClick={openCreateModal} className="h-9 rounded-xl px-4 text-xs font-semibold">
+          <Plus className="size-4" />
+          Tambah Slot Jadwal
+        </Button>
       </div>
 
       {feedback.message && (
-        <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+        <Alert
+          variant={feedback.type === 'error' ? 'destructive' : 'default'}
+          className={
             feedback.type === 'error'
               ? 'border-rose-200 bg-rose-50 text-rose-800'
               : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          }`}
+          }
         >
-          {feedback.message}
-        </div>
+          <AlertDescription
+            className={
+              feedback.type === 'error' ? 'text-rose-800' : 'text-emerald-800'
+            }
+          >
+            {feedback.message}
+          </AlertDescription>
+        </Alert>
       )}
 
       {schedules.length === 0 ? (
@@ -148,146 +174,156 @@ export default function ScheduleManagementTab({ schedules, onRefresh }) {
             const end = formatEndTime(start, sch.duration || 30);
 
             return (
-              <div
-                key={sch.sch_id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-md bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700">
-                      {sch.day}
-                    </span>
-                    <span className="text-xs font-medium text-slate-400">
-                      {sch.duration || 30} menit
-                    </span>
+              <Card key={sch.sch_id} className="rounded-2xl ring-slate-200">
+                <CardContent className="flex h-full flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <Badge
+                        variant="secondary"
+                        className="rounded-md bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700 hover:bg-teal-50"
+                      >
+                        {sch.day}
+                      </Badge>
+                      <span className="text-xs font-medium text-slate-400">
+                        {sch.duration || 30} menit
+                      </span>
+                    </div>
+                    <p className="mt-3 flex items-center gap-1.5 text-lg font-bold text-slate-900">
+                      <CalendarClock className="size-4 text-teal-600" />
+                      {start} – {end} WITA
+                    </p>
                   </div>
-                  <p className="mt-3 text-lg font-bold text-slate-900">
-                    {start} – {end} WITA
-                  </p>
-                </div>
 
-                <div className="mt-4 flex justify-end gap-2 border-t border-slate-100 pt-3">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(sch)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-600 hover:text-teal-700"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    disabled={deletingId === sch.sch_id}
-                    onClick={() => setDeleteTarget(sch)}
-                    className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
-                  >
-                    {deletingId === sch.sch_id ? '...' : 'Hapus'}
-                  </button>
-                </div>
-              </div>
+                  <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEditModal(sch)}
+                      className="h-8 rounded-lg text-xs font-semibold hover:border-teal-600 hover:text-teal-700"
+                    >
+                      <Pencil className="size-3.5" />
+                      Edit
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={deletingId === sch.sch_id}
+                      onClick={() => setDeleteTarget(sch)}
+                      className="h-8 rounded-lg bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    >
+                      <Trash2 className="size-3.5" />
+                      {deletingId === sch.sch_id ? '...' : 'Hapus'}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
       )}
 
       {/* Modal Tambah / Edit Jadwal */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingSch ? 'Edit Jadwal Praktik' : 'Tambah Jadwal Praktik'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {editingSch ? 'Edit Jadwal Praktik' : 'Tambah Jadwal Praktik'}
+            </DialogTitle>
+            <DialogDescription>
+              Pilih hari dan jam mulai slot konsultasi. Durasi setiap slot tetap 30 menit.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {formError && (
+              <Alert
+                variant="destructive"
+                className="border-rose-200 bg-rose-50 text-rose-800"
               >
-                ✕
-              </button>
+                <AlertDescription className="text-rose-800">
+                  {formError}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="schedule-day" className="text-sm font-medium text-slate-700">
+                Hari Praktik <span className="text-rose-600">*</span>
+              </Label>
+              <Select value={day} onValueChange={setDay}>
+                <SelectTrigger id="schedule-day" className="h-10 w-full rounded-xl px-3.5 text-sm">
+                  <SelectValue placeholder="Pilih hari" />
+                </SelectTrigger>
+                <SelectContent>
+                  {PRACTICE_DAYS.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      {d}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              {formError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-                  {formError}
-                </div>
-              )}
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Hari Praktik <span className="text-rose-600">*</span>
-                </label>
-                <select
-                  value={day}
-                  onChange={(e) => setDay(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                >
-                  {PRACTICE_DAYS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="schedule-start" className="text-sm font-medium text-slate-700">
+                  Jam Mulai <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="schedule-start"
+                  type="time"
+                  required
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className="h-10 rounded-xl px-3.5 text-sm"
+                />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Jam Mulai <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    type="time"
-                    required
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Durasi Konsultasi
-                  </label>
-                  <input
-                    type="text"
-                    readOnly
-                    value="30 Menit (Tetap)"
-                    className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-500"
-                  />
-                </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="schedule-duration" className="text-sm font-medium text-slate-700">
+                  Durasi Konsultasi
+                </Label>
+                <Input
+                  id="schedule-duration"
+                  type="text"
+                  readOnly
+                  value="30 Menit (Tetap)"
+                  className="h-10 cursor-not-allowed rounded-xl bg-slate-100 px-3.5 text-sm text-slate-500"
+                />
               </div>
+            </div>
 
-              {startTime && (
-                <p className="text-xs text-slate-500">
-                  Slot konsultasi: <strong>{day}</strong>, pukul{' '}
-                  <strong>
-                    {startTime} – {formatEndTime(startTime, 30)} WITA
-                  </strong>
-                  .
-                </p>
-              )}
+            {startTime && (
+              <p className="text-xs text-slate-500">
+                Slot konsultasi: <strong>{day}</strong>, pukul{' '}
+                <strong>
+                  {startTime} – {formatEndTime(startTime, 30)} WITA
+                </strong>
+                .
+              </p>
+            )}
 
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-xl bg-teal-600 px-5 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
-                >
-                  {saving ? 'Menyimpan...' : 'Simpan Jadwal'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={() => setModalOpen(false)}
+                className="h-9 rounded-xl text-xs font-semibold"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={saving}
+                className="h-9 rounded-xl px-5 text-xs font-semibold"
+              >
+                {saving ? 'Menyimpan...' : 'Simpan Jadwal'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Modal Konfirmasi Hapus Jadwal */}
       <ConfirmModal

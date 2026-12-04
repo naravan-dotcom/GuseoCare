@@ -2,10 +2,21 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { signOut } from 'next-auth/react';
+import { ChevronDown, LogOut, UserRound } from 'lucide-react';
 import { dashboardPathFor, roleLabelFor } from '@/lib/roles';
 import { dashboardTabsFor } from '@/lib/dashboardTabs';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 function getInitials(name = '') {
   const cleaned = String(name).trim();
@@ -18,35 +29,10 @@ function getInitials(name = '') {
 export default function ProfileMenu({ user }) {
   const pathname = usePathname();
   const [loading, setLoading] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef(null);
 
   const dashboardHref = dashboardPathFor(user?.role, '/dashboard/pasien');
   const dashboardMenus = dashboardTabsFor(user?.role);
   const isOnProfile = pathname === '/profile';
-
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setMenuOpen(false);
-      }
-    }
-
-    function handleEscape(event) {
-      if (event.key === 'Escape') setMenuOpen(false);
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
 
   async function handleLogout() {
     setLoading(true);
@@ -58,92 +44,68 @@ export default function ProfileMenu({ user }) {
   }
 
   return (
-    <div className="relative" ref={menuRef}>
-      <button
-        type="button"
-        onClick={() => setMenuOpen((prev) => !prev)}
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        className={`flex items-center gap-2 rounded-full border px-1.5 py-1.5 pr-3 text-sm font-semibold transition ${
-          menuOpen || isOnProfile
-            ? 'border-teal-600 bg-teal-50 text-teal-800'
-            : 'border-slate-200 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-700'
-        }`}
-      >
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-teal-600 text-xs font-bold text-white">
-          {getInitials(user.name)}
-        </span>
-        <span className="hidden max-w-[140px] truncate sm:block">
-          {user.name}
-        </span>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          className={`h-4 w-4 transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          aria-label="Buka menu profil"
+          className={`h-auto gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-sm font-semibold ${
+            isOnProfile
+              ? 'border-teal-600 bg-teal-50 text-teal-800 hover:bg-teal-50'
+              : 'border-slate-200 bg-white text-slate-700 hover:border-teal-500 hover:bg-white hover:text-teal-700'
+          }`}
         >
-          <path
-            fillRule="evenodd"
-            d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-            clipRule="evenodd"
-          />
-        </svg>
-      </button>
+          <Avatar className="size-8">
+            <AvatarFallback className="bg-teal-600 text-xs font-bold text-white">
+              {getInitials(user.name)}
+            </AvatarFallback>
+          </Avatar>
+          <span className="hidden max-w-[140px] truncate sm:block">
+            {user.name}
+          </span>
+          <ChevronDown className="size-4 text-slate-400" />
+        </Button>
+      </DropdownMenuTrigger>
 
-      {menuOpen && (
-        <div
-          role="menu"
-          className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg"
+      <DropdownMenuContent align="end" className="w-72 rounded-2xl p-1.5">
+        <DropdownMenuLabel className="px-3 py-2 font-normal">
+          <span className="block truncate text-sm font-semibold text-slate-900">
+            {user.name}
+          </span>
+          <span className="mt-0.5 block text-xs text-slate-500">
+            {roleLabelFor(user.role)}
+          </span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+
+        <DropdownMenuLabel className="px-2 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          Menu Dashboard
+        </DropdownMenuLabel>
+        {dashboardMenus.map((item) => (
+          <DropdownMenuItem key={item.id} asChild>
+            <Link href={`${dashboardHref}?tab=${item.id}`}>{item.label}</Link>
+          </DropdownMenuItem>
+        ))}
+
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className={isOnProfile ? 'bg-teal-50 font-semibold text-teal-700' : undefined}>
+          <Link href="/profile">
+            <UserRound className="size-4" />
+            Profil Saya
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={loading}
+          onSelect={(event) => {
+            event.preventDefault();
+            handleLogout();
+          }}
         >
-          <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
-            <p className="truncate text-sm font-semibold text-slate-900">
-              {user.name}
-            </p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {roleLabelFor(user.role)}
-            </p>
-          </div>
-
-          <div className="py-1">
-            <p className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Menu Dashboard
-            </p>
-            {dashboardMenus.map((item) => (
-              <Link
-                key={item.id}
-                role="menuitem"
-                href={`${dashboardHref}?tab=${item.id}`}
-                className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-700"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="border-t border-slate-100 py-1">
-            <Link
-              role="menuitem"
-              href="/profile"
-              className={`block px-4 py-2 text-sm transition hover:bg-teal-50 hover:text-teal-700 ${
-                isOnProfile
-                  ? 'bg-teal-50 font-semibold text-teal-700'
-                  : 'text-slate-700'
-              }`}
-            >
-              Profil Saya
-            </Link>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={handleLogout}
-              disabled={loading}
-              className="block w-full px-4 py-2 text-left text-sm text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
-            >
-              {loading ? 'Keluar...' : 'Keluar'}
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+          <LogOut className="size-4" />
+          {loading ? 'Keluar...' : 'Keluar'}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { dashboardPathFor } from '@/lib/roles';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 function getInitials(name = '') {
   const cleaned = name
@@ -25,7 +28,7 @@ export default function DoctorCard({ doctor, isLoggedIn, userRole }) {
     : [];
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition duration-200 hover:border-teal-300 hover:shadow-md">
+    <Card className="justify-between gap-0 rounded-2xl border border-slate-200/90 bg-white px-6 shadow-sm ring-0 transition duration-200 hover:border-teal-300 hover:shadow-md [--card-spacing:1.5rem]">
       <div>
         {/* Bagian Atas: Foto Lingkaran + Identitas Dokter */}
         <div className="flex items-start gap-4">
@@ -78,12 +81,13 @@ export default function DoctorCard({ doctor, isLoggedIn, userRole }) {
           {Array.isArray(doctor.schedules) && doctor.schedules.length > 0 && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {doctor.schedules.map((sch) => (
-                <span
+                <Badge
                   key={sch.sch_id}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                  variant="outline"
+                  className="rounded-md border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600"
                 >
                   {sch.day}, {String(sch.start_time).slice(0, 5)}
-                </span>
+                </Badge>
               ))}
             </div>
           )}
@@ -91,16 +95,20 @@ export default function DoctorCard({ doctor, isLoggedIn, userRole }) {
       </div>
 
       {/* Tombol CTA Penuh */}
-      <Link
-        href={
-          isLoggedIn
-            ? dashboardPathFor(userRole, '/dashboard/pasien')
-            : '/login'
-        }
-        className="mt-6 block w-full rounded-xl bg-slate-900 py-3 text-center text-sm font-semibold text-white transition hover:bg-teal-600"
+      <Button
+        asChild
+        className="mt-6 h-auto w-full rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-teal-600"
       >
-        Pilih Jadwal & Buat Janji
-      </Link>
-    </div>
+        <Link
+          href={
+            isLoggedIn
+              ? dashboardPathFor(userRole, '/dashboard/pasien')
+              : '/login'
+          }
+        >
+          Pilih Jadwal &amp; Buat Janji
+        </Link>
+      </Button>
+    </Card>
   );
 }

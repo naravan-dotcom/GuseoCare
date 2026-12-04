@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import ConfirmModal from '@/components/ConfirmModal';
 import { formatDateShort, toDateInputValue } from '@/lib/format';
 import {
@@ -8,6 +9,42 @@ import {
   deleteUserAction,
   updateUserAction,
 } from '@/app/actions/users';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
+
+const ROLE_BADGE_CLASSES = {
+  admin: 'bg-slate-900 text-white hover:bg-slate-900',
+  dokter: 'bg-teal-100 text-teal-800 hover:bg-teal-100',
+  pasien: 'bg-sky-100 text-sky-800 hover:bg-sky-100',
+};
 
 export default function UserManagementTab({
   users,
@@ -47,30 +84,30 @@ export default function UserManagementTab({
   }, [users]);
 
   const visibleUsers = useMemo(() => {
-  const q = search.trim().toLowerCase();
-  const filtered = users.filter((u) => {
-    if (roleFilter !== 'all' && u.role !== roleFilter) return false;
-    if (dateFilter && toDateInputValue(u.created_at) !== dateFilter) return false;
-    if (q) {
-      const match =
-        String(u.name || '').toLowerCase().includes(q) ||
-        String(u.email || '').toLowerCase().includes(q) ||
-        String(u.poli_name || '').toLowerCase().includes(q);
-      if (!match) return false;
-    }
-    return true;
-  });
+    const q = search.trim().toLowerCase();
+    const filtered = users.filter((u) => {
+      if (roleFilter !== 'all' && u.role !== roleFilter) return false;
+      if (dateFilter && toDateInputValue(u.created_at) !== dateFilter) return false;
+      if (q) {
+        const match =
+          String(u.name || '').toLowerCase().includes(q) ||
+          String(u.email || '').toLowerCase().includes(q) ||
+          String(u.poli_name || '').toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
 
-  return [...filtered].sort((a, b) => {
-    if (sortOrder === 'name-asc') {
-      return String(a.name || '').localeCompare(String(b.name || ''), 'id');
-    }
-    if (sortOrder === 'name-desc') {
-      return String(b.name || '').localeCompare(String(a.name || ''), 'id');
-    }
-    return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-  });
-}, [users, roleFilter, dateFilter, search, sortOrder]);
+    return [...filtered].sort((a, b) => {
+      if (sortOrder === 'name-asc') {
+        return String(a.name || '').localeCompare(String(b.name || ''), 'id');
+      }
+      if (sortOrder === 'name-desc') {
+        return String(b.name || '').localeCompare(String(a.name || ''), 'id');
+      }
+      return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
+  }, [users, roleFilter, dateFilter, search, sortOrder]);
 
   function openCreateModal() {
     setEditingUser(null);
@@ -191,29 +228,33 @@ export default function UserManagementTab({
             filter berdasarkan peran atau tanggal registrasi.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700"
-        >
-          + Tambah Pengguna
-        </button>
+        <Button onClick={openCreateModal} className="h-9 rounded-xl px-4 text-xs font-semibold">
+          <Plus className="size-4" />
+          Tambah Pengguna
+        </Button>
       </div>
 
       {feedback.message && (
-        <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+        <Alert
+          variant={feedback.type === 'error' ? 'destructive' : 'default'}
+          className={
             feedback.type === 'error'
               ? 'border-rose-200 bg-rose-50 text-rose-800'
               : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          }`}
+          }
         >
-          {feedback.message}
-        </div>
+          <AlertDescription
+            className={
+              feedback.type === 'error' ? 'text-rose-800' : 'text-emerald-800'
+            }
+          >
+            {feedback.message}
+          </AlertDescription>
+        </Alert>
       )}
 
       {/* Filter Peran, Tanggal Registrasi, dan Pencarian */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {[
             { id: 'all', label: `Semua (${roleCounts.all})` },
@@ -221,273 +262,294 @@ export default function UserManagementTab({
             { id: 'dokter', label: `Dokter (${roleCounts.dokter})` },
             { id: 'pasien', label: `Pasien (${roleCounts.pasien})` },
           ].map((pill) => (
-            <button
+            <Button
               key={pill.id}
               type="button"
+              variant={roleFilter === pill.id ? 'default' : 'outline'}
+              size="sm"
               onClick={() => setRoleFilter(pill.id)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={cn(
+                'h-8 rounded-full px-3.5 text-xs font-semibold',
                 roleFilter === pill.id
-                  ? 'border-teal-600 bg-teal-600 text-white'
-                  : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
-              }`}
+                  ? ''
+                  : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
+              )}
             >
               {pill.label}
-            </button>
+            </Button>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <input
+          <Input
             type="date"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
             title="Filter berdasarkan tanggal registrasi"
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
+            className="h-9 w-auto rounded-xl px-3 text-xs"
           />
           {dateFilter && (
-            <button
+            <Button
               type="button"
+              variant="link"
               onClick={() => setDateFilter('')}
-              className="text-xs font-semibold text-teal-700 hover:underline"
+              className="h-auto p-0 text-xs font-semibold text-teal-700"
             >
               Reset Tanggal
-            </button>
+            </Button>
           )}
-          <input
+          <Input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama, email, atau poli..."
-            className="w-60 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
+            className="h-9 w-60 rounded-xl px-3.5 text-xs"
           />
-          <select
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none"
-          >
-            <option value="name-asc">Urutkan: Nama A–Z</option>
-            <option value="name-desc">Urutkan: Nama Z–A</option>
-            <option value="newest">Urutkan: Registrasi Terbaru</option>
-          </select>
+          <Select value={sortOrder} onValueChange={setSortOrder}>
+            <SelectTrigger className="h-9 w-auto rounded-xl px-3 text-xs font-medium">
+              <SelectValue placeholder="Urutkan" />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="name-asc">Urutkan: Nama A–Z</SelectItem>
+              <SelectItem value="name-desc">Urutkan: Nama Z–A</SelectItem>
+              <SelectItem value="newest">Urutkan: Registrasi Terbaru</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
       {/* Tabel Pengguna */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-            <tr>
-              <th className="px-5 py-3.5">Nama &amp; Email</th>
-              <th className="px-5 py-3.5">Peran</th>
-              <th className="px-5 py-3.5">Poliklinik (Dokter)</th>
-              <th className="px-5 py-3.5">Tgl Registrasi</th>
-              <th className="px-5 py-3.5 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200">
+        <Table>
+          <TableHeader className="bg-slate-50">
+            <TableRow className="border-slate-200 hover:bg-transparent">
+              <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">
+                Nama &amp; Email
+              </TableHead>
+              <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">
+                Peran
+              </TableHead>
+              <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">
+                Poliklinik (Dokter)
+              </TableHead>
+              <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">
+                Tgl Registrasi
+              </TableHead>
+              <TableHead className="px-5 py-3.5 text-right text-xs font-semibold uppercase text-slate-600">
+                Aksi
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {visibleUsers.length === 0 ? (
-              <tr>
-                <td
+              <TableRow>
+                <TableCell
                   colSpan={5}
                   className="px-5 py-10 text-center text-sm text-slate-500"
                 >
                   Tidak ada pengguna yang sesuai dengan filter.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               visibleUsers.map((u) => (
-                <tr key={u.user_id} className="hover:bg-slate-50/70">
-                  <td className="px-5 py-3.5">
+                <TableRow key={u.user_id} className="border-slate-200 hover:bg-slate-50/70">
+                  <TableCell className="px-5 py-3.5">
                     <div className="font-semibold text-slate-900">{u.name}</div>
                     <div className="text-xs text-slate-500">{u.email}</div>
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <span
-                      className={`rounded-md px-2.5 py-0.5 text-xs font-semibold capitalize ${
-                        u.role === 'admin'
-                          ? 'bg-slate-900 text-white'
-                          : u.role === 'dokter'
-                          ? 'bg-teal-100 text-teal-800'
-                          : 'bg-sky-100 text-sky-800'
-                      }`}
+                  </TableCell>
+                  <TableCell className="px-5 py-3.5">
+                    <Badge
+                      className={cn(
+                        'rounded-md px-2.5 py-0.5 text-xs font-semibold capitalize',
+                        ROLE_BADGE_CLASSES[u.role] ||
+                          'bg-slate-100 text-slate-700 hover:bg-slate-100'
+                      )}
                     >
                       {u.role}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3.5 text-xs text-slate-700">
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="px-5 py-3.5 text-xs text-slate-700">
                     {u.role === 'dokter' ? u.poli_name || '-' : '-'}
-                  </td>
-                  <td className="px-5 py-3.5 text-xs text-slate-600">
+                  </TableCell>
+                  <TableCell className="px-5 py-3.5 text-xs text-slate-600">
                     {formatDateShort(u.created_at)}
-                  </td>
-                  <td className="px-5 py-3.5 text-right">
+                  </TableCell>
+                  <TableCell className="px-5 py-3.5 text-right">
                     <div className="inline-flex items-center gap-2">
-                      <button
-                        type="button"
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => openEditModal(u)}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-600 hover:text-teal-700"
+                        className="h-8 rounded-lg text-xs font-semibold hover:border-teal-600 hover:text-teal-700"
                       >
+                        <Pencil className="size-3.5" />
                         Edit
-                      </button>
+                      </Button>
                       {Number(u.user_id) !== Number(currentUserId) && (
-                        <button
-                          type="button"
+                        <Button
+                          variant="destructive"
+                          size="sm"
                           disabled={deletingId === u.user_id}
                           onClick={() => setDeleteTarget(u)}
-                          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                          className="h-8 rounded-lg bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                         >
+                          <Trash2 className="size-3.5" />
                           {deletingId === u.user_id ? '...' : 'Hapus'}
-                        </button>
+                        </Button>
                       )}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {/* Modal Tambah / Edit Pengguna */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingUser ? 'Edit Pengguna' : 'Tambah Pengguna Baru'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {editingUser ? 'Edit Pengguna' : 'Tambah Pengguna Baru'}
+            </DialogTitle>
+            <DialogDescription>
+              Isi data akun, tentukan peran, dan lengkapi data dokter bila diperlukan.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {formError && (
+              <Alert
+                variant="destructive"
+                className="border-rose-200 bg-rose-50 text-rose-800"
               >
-                ✕
-              </button>
+                <AlertDescription className="text-rose-800">
+                  {formError}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="user-name" className="text-sm font-medium text-slate-700">
+                Nama Lengkap <span className="text-rose-600">*</span>
+              </Label>
+              <Input
+                id="user-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-10 rounded-xl px-3.5 text-sm"
+              />
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              {formError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-                  {formError}
-                </div>
-              )}
+            <div className="space-y-1.5">
+              <Label htmlFor="user-email" className="text-sm font-medium text-slate-700">
+                Email <span className="text-rose-600">*</span>
+              </Label>
+              <Input
+                id="user-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-10 rounded-xl px-3.5 text-sm"
+              />
+            </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Nama Lengkap <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="user-role" className="text-sm font-medium text-slate-700">
+                  Peran <span className="text-rose-600">*</span>
+                </Label>
+                <Select value={role} onValueChange={setRole}>
+                  <SelectTrigger id="user-role" className="h-10 w-full rounded-xl px-3.5 text-sm">
+                    <SelectValue placeholder="Pilih peran" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pasien">Pasien</SelectItem>
+                    <SelectItem value="dokter">Dokter</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Email <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+              <div className="space-y-1.5">
+                <Label htmlFor="user-password" className="text-sm font-medium text-slate-700">
+                  Password {editingUser ? '(Opsional)' : '*'}
+                </Label>
+                <Input
+                  id="user-password"
+                  type="password"
+                  required={!editingUser}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={
+                    editingUser ? 'Kosongkan jika tetap' : 'Min. 6 karakter'
+                  }
+                  className="h-10 rounded-xl px-3.5 text-sm"
                 />
               </div>
+            </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Peran <span className="text-rose-600">*</span>
-                  </label>
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                  >
-                    <option value="pasien">Pasien</option>
-                    <option value="dokter">Dokter</option>
-                    <option value="admin">Admin</option>
-                  </select>
+            {role === 'dokter' && (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="user-poli" className="text-sm font-medium text-slate-700">
+                    Poliklinik <span className="text-rose-600">*</span>
+                  </Label>
+                  <Select value={poliId} onValueChange={setPoliId}>
+                    <SelectTrigger id="user-poli" className="h-10 w-full rounded-xl px-3.5 text-sm">
+                      <SelectValue placeholder="Pilih poliklinik" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {polis.map((p) => (
+                        <SelectItem key={p.poli_id} value={String(p.poli_id)}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Password {editingUser ? '(Opsional)' : '*'}
-                  </label>
-                  <input
-                    type="password"
-                    required={!editingUser}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={
-                      editingUser ? 'Kosongkan jika tetap' : 'Min. 6 karakter'
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                <div className="space-y-1.5">
+                  <Label htmlFor="user-bio" className="text-sm font-medium text-slate-700">
+                    Bio / Spesialisasi Dokter
+                  </Label>
+                  <Textarea
+                    id="user-bio"
+                    rows={2}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder="Contoh: Spesialis Penyakit Dalam Konsultan"
+                    className="min-h-20 rounded-xl px-3.5 py-2.5 text-sm"
                   />
                 </div>
-              </div>
+              </>
+            )}
 
-              {role === 'dokter' && (
-                <>
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      Poliklinik <span className="text-rose-600">*</span>
-                    </label>
-                    <select
-                      required
-                      value={poliId}
-                      onChange={(e) => setPoliId(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                    >
-                      <option value="">-- Pilih Poliklinik --</option>
-                      {polis.map((p) => (
-                        <option key={p.poli_id} value={p.poli_id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      Bio / Spesialisasi Dokter
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={bio}
-                      onChange={(e) => setBio(e.target.value)}
-                      placeholder="Contoh: Spesialis Penyakit Dalam Konsultan"
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                    />
-                  </div>
-                </>
-              )}
-
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-xl bg-teal-600 px-5 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
-                >
-                  {saving ? 'Menyimpan...' : 'Simpan Pengguna'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={() => setModalOpen(false)}
+                className="h-9 rounded-xl text-xs font-semibold"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={saving}
+                className="h-9 rounded-xl px-5 text-xs font-semibold"
+              >
+                {saving ? 'Menyimpan...' : 'Simpan Pengguna'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Modal Konfirmasi Hapus Pengguna */}
       <ConfirmModal

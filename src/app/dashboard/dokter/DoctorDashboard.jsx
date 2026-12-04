@@ -14,6 +14,26 @@ import {
 } from '@/lib/domain/appointments';
 import { updateAppointmentAction } from '@/app/actions/appointments';
 import { createMedicalRecordAction } from '@/app/actions/medicalRecords';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function DoctorDashboard({
   user,
@@ -302,18 +322,20 @@ export default function DoctorDashboard({
               ].map((pill) => {
                 const isPillActive = statusFilter === pill.id;
                 return (
-                  <button
+                  <Button
                     key={pill.id}
                     type="button"
+                    variant={isPillActive ? 'default' : 'outline'}
+                    size="sm"
                     onClick={() => setStatusFilter(pill.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
                       isPillActive
-                        ? 'border-teal-600 bg-teal-600 text-white'
-                        : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
+                        ? ''
+                        : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
                     }`}
                   >
                     {pill.label}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -364,35 +386,36 @@ export default function DoctorDashboard({
                     <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                       {apt.status === 'pending' && (
                         <>
-                          <button
-                            type="button"
+                          <Button
+                            size="sm"
                             disabled={actionLoadingId === apt.apt_id}
                             onClick={() => handleApprove(apt.apt_id)}
-                            className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
+                            className="h-9 rounded-xl px-4 text-xs font-semibold"
                           >
                             {actionLoadingId === apt.apt_id
                               ? 'Memproses...'
                               : 'Setujui Jadwal'}
-                          </button>
-                          <button
-                            type="button"
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             disabled={actionLoadingId === apt.apt_id}
                             onClick={() => openRejectModal(apt)}
-                            className="rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+                            className="h-9 rounded-xl border-rose-300 text-xs font-semibold text-rose-700 hover:bg-rose-50 hover:text-rose-700"
                           >
                             Tolak
-                          </button>
+                          </Button>
                         </>
                       )}
 
                       {apt.status === 'approved' && (
-                        <button
-                          type="button"
+                        <Button
+                          size="sm"
                           onClick={() => openExamModal(apt)}
-                          className="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700"
+                          className="h-9 rounded-xl bg-slate-900 px-4 text-xs font-semibold hover:bg-slate-800"
                         >
                           Periksa &amp; Input Rekam Medis
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -439,17 +462,18 @@ export default function DoctorDashboard({
                         {rec.prs_id && rec.prescription_status && (
                           <StatusBadge status={rec.prescription_status} />
                         )}
-                        <button
-                          type="button"
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() =>
                             printMedicalRecordPDF(rec, {
                               doctorName: user?.name,
                             })
                           }
-                          className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+                          className="h-8 rounded-xl text-xs font-semibold hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
                         >
                           Cetak / Unduh PDF
-                        </button>
+                        </Button>
                       </div>
                       
                     </div>
@@ -536,223 +560,240 @@ export default function DoctorDashboard({
       </div>
 
       {/* MODAL TOLAK JANJI TEMU */}
-      {rejectTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-slate-900">
-              Tolak Janji Temu #{rejectTarget.apt_id}
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
+      <Dialog
+        open={Boolean(rejectTarget)}
+        onOpenChange={(open) => {
+          if (!open && !rejecting) setRejectTarget(null);
+        }}
+      >
+        <DialogContent className="max-w-md sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Tolak Janji Temu #{rejectTarget?.apt_id}</DialogTitle>
+            <DialogDescription>
               Pasien:{' '}
-              <strong className="text-slate-800">{rejectTarget.patient_name}</strong>{' '}
-              - {formatDateID(rejectTarget.booking_date || rejectTarget.apt_date)}
-            </p>
+              <strong className="text-slate-800">{rejectTarget?.patient_name}</strong>{' '}
+              - {formatDateID(rejectTarget?.booking_date || rejectTarget?.apt_date)}
+            </DialogDescription>
+          </DialogHeader>
 
-            <form onSubmit={handleRejectSubmit} className="mt-4 space-y-4">
-              {rejectError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-                  {rejectError}
-                </div>
-              )}
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  Alasan Penolakan <span className="text-rose-600">*</span>
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  placeholder="Contoh: Jadwal dokter dialihkan untuk tindakan operasi darurat..."
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  disabled={rejecting}
-                  onClick={() => setRejectTarget(null)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={rejecting}
-                  className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
-                >
-                  {rejecting ? 'Mengirim...' : 'Konfirmasi Penolakan'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL PEMERIKSAAN & INPUT REKAM MEDIS + RESEP */}
-      {examTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4">
-          <div className="my-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                  Pemeriksaan Klinis • Janji #{examTarget.apt_id}
-                </span>
-                <h3 className="mt-0.5 text-lg font-bold text-slate-900">
-                  Pasien: {examTarget.patient_name}
-                </h3>
-                <p className="mt-1 text-xs text-slate-600">
-                  <strong>Keluhan:</strong> {examTarget.complaint}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setExamTarget(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          <form onSubmit={handleRejectSubmit} className="space-y-4">
+            {rejectError && (
+              <Alert
+                variant="destructive"
+                className="border-rose-200 bg-rose-50 text-rose-800"
               >
-                ✕
-              </button>
+                <AlertDescription className="text-rose-800">
+                  {rejectError}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="doctor-reject-reason" className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Alasan Penolakan <span className="text-rose-600">*</span>
+              </Label>
+              <Textarea
+                id="doctor-reject-reason"
+                rows={3}
+                required
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Contoh: Jadwal dokter dialihkan untuk tindakan operasi darurat..."
+                className="min-h-24 rounded-xl px-3.5 py-2.5 text-sm"
+              />
             </div>
 
-            <form onSubmit={handleExamSubmit} className="mt-5 space-y-4">
-              {examError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={rejecting}
+                onClick={() => setRejectTarget(null)}
+                className="h-9 rounded-xl text-xs font-semibold"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={rejecting}
+                className="h-9 rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white hover:bg-rose-700"
+              >
+                {rejecting ? 'Mengirim...' : 'Konfirmasi Penolakan'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL PEMERIKSAAN & INPUT REKAM MEDIS + RESEP */}
+      <Dialog
+        open={Boolean(examTarget)}
+        onOpenChange={(open) => {
+          if (!open && !savingExam) setExamTarget(null);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+              Pemeriksaan Klinis • Janji #{examTarget?.apt_id}
+            </span>
+            <DialogTitle>Pasien: {examTarget?.patient_name}</DialogTitle>
+            <DialogDescription>
+              <strong>Keluhan:</strong> {examTarget?.complaint}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleExamSubmit} className="space-y-4">
+            {examError && (
+              <Alert
+                variant="destructive"
+                className="border-rose-200 bg-rose-50 text-rose-800"
+              >
+                <AlertDescription className="text-rose-800">
                   {examError}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="exam-diagnosis" className="text-sm font-medium text-slate-700">
+                Diagnosis Medis <span className="text-rose-600">*</span>
+              </Label>
+              <Input
+                id="exam-diagnosis"
+                type="text"
+                required
+                value={diagnosis}
+                onChange={(e) => setDiagnosis(e.target.value)}
+                placeholder="Contoh: ISPA Akut / Hipertensi Derajat 1"
+                className="h-10 rounded-xl px-3.5 text-sm"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="exam-action" className="text-sm font-medium text-slate-700">
+                Tindakan Klinis <span className="text-rose-600">*</span>
+              </Label>
+              <Textarea
+                id="exam-action"
+                rows={2}
+                required
+                value={actionTaken}
+                onChange={(e) => setActionTaken(e.target.value)}
+                placeholder="Contoh: Pemeriksaan fisik, pengukuran tekanan darah, dan pemberian terapi oral"
+                className="min-h-20 rounded-xl px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="exam-notes" className="text-sm font-medium text-slate-700">
+                Catatan &amp; Anjuran Dokter (Opsional)
+              </Label>
+              <Textarea
+                id="exam-notes"
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Contoh: Istirahat cukup, minum air hangat, kontrol kembali dalam 5 hari"
+                className="min-h-20 rounded-xl px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            {/* Resep Obat Dinamis */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Resep Obat Farmasi (Opsional)
+                  </h4>
+                  <p className="text-[11px] text-slate-500">
+                    Tambahkan obat jika pasien memerlukan penebusan resep di farmasi.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addMedicineRow}
+                  className="h-8 rounded-lg border-teal-600 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                >
+                  + Tambah Obat
+                </Button>
+              </div>
+
+              {prescriptionItems.length > 0 && (
+                <div className="mt-3 space-y-2.5">
+                  {prescriptionItems.map((row, idx) => (
+                    <div key={idx} className="flex flex-col gap-2 sm:flex-row">
+                      <Select
+                        value={row.med_id ? String(row.med_id) : ''}
+                        onValueChange={(value) =>
+                          updateMedicineRow(idx, 'med_id', value)
+                        }
+                      >
+                        <SelectTrigger className="h-9 flex-1 rounded-lg text-xs">
+                          <SelectValue placeholder="Pilih obat" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {medicines.map((med) => (
+                            <SelectItem key={med.med_id} value={String(med.med_id)}>
+                              {med.name} ({med.type}) — Stok: {med.stock}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min={1}
+                          required
+                          value={row.quantity}
+                          onChange={(e) =>
+                            updateMedicineRow(idx, 'quantity', e.target.value)
+                          }
+                          placeholder="Qty"
+                          className="h-9 w-20 rounded-lg text-xs"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeMedicineRow(idx)}
+                          className="h-9 rounded-lg border border-rose-200 bg-white px-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          Hapus
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
+            </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Diagnosis Medis <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={diagnosis}
-                  onChange={(e) => setDiagnosis(e.target.value)}
-                  placeholder="Contoh: ISPA Akut / Hipertensi Derajat 1"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Tindakan Klinis <span className="text-rose-600">*</span>
-                </label>
-                <textarea
-                  rows={2}
-                  required
-                  value={actionTaken}
-                  onChange={(e) => setActionTaken(e.target.value)}
-                  placeholder="Contoh: Pemeriksaan fisik, pengukuran tekanan darah, dan pemberian terapi oral"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Catatan &amp; Anjuran Dokter (Opsional)
-                </label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Contoh: Istirahat cukup, minum air hangat, kontrol kembali dalam 5 hari"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-
-              {/* Resep Obat Dinamis */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Resep Obat Farmasi (Opsional)
-                    </h4>
-                    <p className="text-[11px] text-slate-500">
-                      Tambahkan obat jika pasien memerlukan penebusan resep di farmasi.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={addMedicineRow}
-                    className="rounded-lg border border-teal-600 bg-white px-3 py-1.5 text-xs font-semibold text-teal-700 transition hover:bg-teal-50"
-                  >
-                    + Tambah Obat
-                  </button>
-                </div>
-
-                {prescriptionItems.length > 0 && (
-                  <div className="mt-3 space-y-2.5">
-                    {prescriptionItems.map((row, idx) => (
-                      <div key={idx} className="flex flex-col gap-2 sm:flex-row">
-                        <select
-                          required
-                          value={row.med_id}
-                          onChange={(e) =>
-                            updateMedicineRow(idx, 'med_id', e.target.value)
-                          }
-                          className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
-                        >
-                          <option value="">-- Pilih Obat --</option>
-                          {medicines.map((med) => (
-                            <option key={med.med_id} value={med.med_id}>
-                              {med.name} ({med.type}) — Stok: {med.stock}
-                            </option>
-                          ))}
-                        </select>
-
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            min={1}
-                            required
-                            value={row.quantity}
-                            onChange={(e) =>
-                              updateMedicineRow(idx, 'quantity', e.target.value)
-                            }
-                            className="w-20 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
-                            placeholder="Qty"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeMedicineRow(idx)}
-                            className="rounded-lg border border-rose-200 bg-white px-2.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                          >
-                            Hapus
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-                <button
-                  type="button"
-                  disabled={savingExam}
-                  onClick={() => setExamTarget(null)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingExam}
-                  className="rounded-xl bg-teal-600 px-5 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
-                >
-                  {savingExam
-                    ? 'Menyimpan...'
-                    : 'Simpan Rekam Medis & Selesaikan'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={savingExam}
+                onClick={() => setExamTarget(null)}
+                className="h-9 rounded-xl text-xs font-semibold"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={savingExam}
+                className="h-9 rounded-xl px-5 text-xs font-semibold"
+              >
+                {savingExam
+                  ? 'Menyimpan...'
+                  : 'Simpan Rekam Medis & Selesaikan'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

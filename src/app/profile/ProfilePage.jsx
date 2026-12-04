@@ -7,6 +7,18 @@ import Navbar from '@/components/Navbar';
 import { formatDateID } from '@/lib/format';
 import { dashboardPathFor } from '@/lib/roles';
 import { updateProfileAction } from '@/app/actions/profile';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function ProfilePage({ initialProfile }) {
   const router = useRouter();
@@ -166,176 +178,215 @@ export default function ProfilePage({ initialProfile }) {
               {formatDateID(profile?.created_at, { weekday: false })}
             </p>
           </div>
-          <Link
-            href={dashboardHref}
-            className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-white transition hover:border-teal-500 hover:text-teal-300"
+          <Button
+            asChild
+            variant="outline"
+            className="h-9 rounded-xl border-slate-700 bg-slate-800 px-4 text-xs font-semibold text-white hover:border-teal-500 hover:bg-slate-800 hover:text-teal-300"
           >
-            ← Kembali ke Dashboard
-          </Link>
+            <Link href={dashboardHref}>← Kembali ke Dashboard</Link>
+          </Button>
         </div>
       </section>
 
       <main className="mx-auto grid max-w-4xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-2">
         {/* Form Edit Informasi Pribadi */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-bold text-slate-900">
-            Informasi Pribadi
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Perbarui nama lengkap, alamat email
-            {profile?.role === 'dokter' ? ', dan bio spesialisasi Anda' : ''}.
-          </p>
+        <Card className="rounded-2xl ring-slate-200">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold text-slate-900">
+              Informasi Pribadi
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Perbarui nama lengkap, alamat email
+              {profile?.role === 'dokter'
+                ? ', dan bio spesialisasi Anda'
+                : ''}
+              .
+            </CardDescription>
+          </CardHeader>
 
-          <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
-            {profileFeedback.message && (
-              <div
-                className={`rounded-xl border px-3.5 py-2.5 text-xs ${
-                  profileFeedback.type === 'error'
-                    ? 'border-rose-200 bg-rose-50 text-rose-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }`}
-              >
-                {profileFeedback.message}
+          <CardContent>
+            <form onSubmit={handleSaveProfile} className="space-y-4">
+              {profileFeedback.message && (
+                <Alert
+                  variant={profileFeedback.type === 'error' ? 'destructive' : 'default'}
+                  className={
+                    profileFeedback.type === 'error'
+                      ? 'border-rose-200 bg-rose-50 text-rose-800'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  }
+                >
+                  <AlertDescription
+                    className={
+                      profileFeedback.type === 'error'
+                        ? 'text-rose-800'
+                        : 'text-emerald-800'
+                    }
+                  >
+                    {profileFeedback.message}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="profile-name" className="text-sm font-medium text-slate-700">
+                  Nama Lengkap <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="profile-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="h-10 rounded-xl px-3.5 text-sm"
+                />
               </div>
-            )}
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Nama Lengkap <span className="text-rose-600">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-              />
-            </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="profile-email" className="text-sm font-medium text-slate-700">
+                  Email <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="profile-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-10 rounded-xl px-3.5 text-sm"
+                />
+              </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Email <span className="text-rose-600">*</span>
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-              />
-            </div>
+              {profile?.role === 'dokter' && (
+                <>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="profile-poli" className="text-sm font-medium text-slate-700">
+                      Unit Poliklinik
+                    </Label>
+                    <Input
+                      id="profile-poli"
+                      type="text"
+                      readOnly
+                      value={profile?.poli_name || '-'}
+                      className="h-10 cursor-not-allowed rounded-xl bg-slate-100 px-3.5 text-sm text-slate-500"
+                    />
+                  </div>
 
-            {profile?.role === 'dokter' && (
-              <>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Unit Poliklinik
-                  </label>
-                  <input
-                    type="text"
-                    readOnly
-                    value={profile?.poli_name || '-'}
-                    className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-500"
-                  />
-                </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="profile-bio" className="text-sm font-medium text-slate-700">
+                      Bio / Profil Spesialisasi
+                    </Label>
+                    <Textarea
+                      id="profile-bio"
+                      rows={3}
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
+                      placeholder="Tuliskan latar belakang atau keahlian klinis Anda..."
+                      className="min-h-24 rounded-xl px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                </>
+              )}
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Bio / Profil Spesialisasi
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    placeholder="Tuliskan latar belakang atau keahlian klinis Anda..."
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                  />
-                </div>
-              </>
-            )}
-
-            <button
-              type="submit"
-              disabled={savingProfile}
-              className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
-            >
-              {savingProfile ? 'Menyimpan...' : 'Simpan Perubahan Profil'}
-            </button>
-          </form>
-        </div>
+              <Button
+                type="submit"
+                disabled={savingProfile}
+                className="h-10 w-full rounded-xl text-xs font-semibold"
+              >
+                {savingProfile ? 'Menyimpan...' : 'Simpan Perubahan Profil'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
 
         {/* Form Ubah Kata Sandi */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-bold text-slate-900">Keamanan Akun</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Ubah kata sandi akun Anda secara berkala untuk menjaga keamanan data.
-          </p>
+        <Card className="rounded-2xl ring-slate-200">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold text-slate-900">
+              Keamanan Akun
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Ubah kata sandi akun Anda secara berkala untuk menjaga keamanan data.
+            </CardDescription>
+          </CardHeader>
 
-          <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
-            {passwordFeedback.message && (
-              <div
-                className={`rounded-xl border px-3.5 py-2.5 text-xs ${
-                  passwordFeedback.type === 'error'
-                    ? 'border-rose-200 bg-rose-50 text-rose-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }`}
-              >
-                {passwordFeedback.message}
+          <CardContent>
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              {passwordFeedback.message && (
+                <Alert
+                  variant={passwordFeedback.type === 'error' ? 'destructive' : 'default'}
+                  className={
+                    passwordFeedback.type === 'error'
+                      ? 'border-rose-200 bg-rose-50 text-rose-800'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  }
+                >
+                  <AlertDescription
+                    className={
+                      passwordFeedback.type === 'error'
+                        ? 'text-rose-800'
+                        : 'text-emerald-800'
+                    }
+                  >
+                    {passwordFeedback.message}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="current-password" className="text-sm font-medium text-slate-700">
+                  Kata Sandi Saat Ini <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="current-password"
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="h-10 rounded-xl px-3.5 text-sm"
+                />
               </div>
-            )}
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Kata Sandi Saat Ini <span className="text-rose-600">*</span>
-              </label>
-              <input
-                type="password"
-                required
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-              />
-            </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="new-password" className="text-sm font-medium text-slate-700">
+                  Kata Sandi Baru <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="new-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minimal 6 karakter"
+                  className="h-10 rounded-xl px-3.5 text-sm"
+                />
+              </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Kata Sandi Baru <span className="text-rose-600">*</span>
-              </label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-              />
-            </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="confirm-password" className="text-sm font-medium text-slate-700">
+                  Konfirmasi Kata Sandi Baru{' '}
+                  <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="confirm-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="h-10 rounded-xl px-3.5 text-sm"
+                />
+              </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Konfirmasi Kata Sandi Baru{' '}
-                <span className="text-rose-600">*</span>
-              </label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={savingPassword}
-              className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
-            >
-              {savingPassword ? 'Memperbarui...' : 'Perbarui Kata Sandi'}
-            </button>
-          </form>
-        </div>
+              <Button
+                type="submit"
+                disabled={savingPassword}
+                className="h-10 w-full rounded-xl bg-slate-900 text-xs font-semibold hover:bg-slate-800"
+              >
+                {savingPassword ? 'Memperbarui...' : 'Perbarui Kata Sandi'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </main>
     </div>
   );

@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import DoctorCard from '@/components/DoctorCard';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 export default function DoctorDirectory({
   doctors,
@@ -43,56 +46,58 @@ export default function DoctorDirectory({
           </h2>
           <p className="mt-2 text-sm text-slate-600">{description}</p>
         </div>
-        <span className="self-start rounded-lg bg-teal-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-teal-800 sm:self-auto">
+        <Badge className="self-start rounded-lg bg-teal-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-teal-800 hover:bg-teal-50 sm:self-auto">
           Menampilkan {visibleDoctors.length} dari {doctors.length} Dokter
-        </span>
+        </Badge>
       </div>
 
       {showFilters && (
         <div className="mb-8 space-y-4">
           {/* Pencarian Nama Dokter */}
           <div className="max-w-md">
-            <input
+            <Input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama dokter atau poliklinik..."
               aria-label="Cari nama dokter atau poliklinik"
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none"
+              className="h-10 w-full rounded-xl border-slate-200 px-4 text-sm"
             />
           </div>
 
           {/* Tombol Filter Poli (Solid Clinical Slate & Surgical Teal) */}
           <div className="flex flex-wrap gap-2.5">
-            <button
+            <Button
               type="button"
+              variant={selectedPoli === 'Semua' ? 'default' : 'outline'}
               onClick={() => setSelectedPoli('Semua')}
-              className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              className={`h-9 rounded-xl px-4 text-xs font-semibold ${
                 selectedPoli === 'Semua'
-                  ? 'bg-teal-600 text-white'
-                  : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 hover:bg-white'
+                  ? ''
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 hover:bg-white'
               }`}
             >
               Semua Poli ({doctors.length})
-            </button>
+            </Button>
 
             {polis.map((poli) => {
               const count = doctors.filter((d) => d.poli_name === poli.name).length;
               const isActive = selectedPoli === poli.name;
 
               return (
-                <button
+                <Button
                   key={poli.poli_id}
                   type="button"
+                  variant={isActive ? 'default' : 'outline'}
                   onClick={() => setSelectedPoli(poli.name)}
-                  className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                  className={`h-9 rounded-xl px-4 text-xs font-semibold ${
                     isActive
-                      ? 'bg-teal-600 text-white'
-                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 hover:bg-white'
+                      ? ''
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-400 hover:bg-white'
                   }`}
                 >
                   {poli.name} ({count})
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -120,13 +125,12 @@ export default function DoctorDirectory({
       {/* Tombol Lihat Semua Dokter */}
       {showSeeAll && filteredDoctors.length > visibleDoctors.length && (
         <div className="mt-10 flex justify-center">
-          <Link
-            href="/daftardokter"
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-teal-700"
-          >
-            <span>Lihat Semua Dokter</span>
-            <span aria-hidden="true">&rarr;</span>
-          </Link>
+          <Button asChild className="h-auto rounded-xl px-6 py-3.5 text-sm font-semibold">
+            <Link href="/daftardokter">
+              <span>Lihat Semua Dokter</span>
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </Button>
         </div>
       )}
     </div>

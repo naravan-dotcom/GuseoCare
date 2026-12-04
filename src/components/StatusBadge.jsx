@@ -1,3 +1,5 @@
+import { Badge } from '@/components/ui/badge';
+
 const STATUS_CONFIG = {
   // Status Janji Temu (Appointments)
   pending: {
@@ -44,10 +46,11 @@ export default function StatusBadge({ status }) {
   };
 
   return (
-    <span
-      className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-semibold ${config.classes}`}
+    <Badge
+      variant="outline"
+      className={`h-auto rounded-md px-2.5 py-1 text-xs font-semibold ${config.classes}`}
     >
       {config.label}
-    </span>
+    </Badge>
   );
 }

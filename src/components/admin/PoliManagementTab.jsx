@@ -1,12 +1,28 @@
 'use client';
 
 import { useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import ConfirmModal from '@/components/ConfirmModal';
 import {
   createPoliAction,
   deletePoliAction,
   updatePoliAction,
 } from '@/app/actions/polis';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function PoliManagementTab({ polis, onRefresh }) {
   const [feedback, setFeedback] = useState({ type: '', message: '' });
@@ -114,25 +130,29 @@ export default function PoliManagementTab({ polis, onRefresh }) {
             Universitas Guseo.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700"
-        >
-          + Tambah Poliklinik
-        </button>
+        <Button onClick={openCreateModal} className="h-9 rounded-xl px-4 text-xs font-semibold">
+          <Plus className="size-4" />
+          Tambah Poliklinik
+        </Button>
       </div>
 
       {feedback.message && (
-        <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
+        <Alert
+          variant={feedback.type === 'error' ? 'destructive' : 'default'}
+          className={
             feedback.type === 'error'
               ? 'border-rose-200 bg-rose-50 text-rose-800'
               : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          }`}
+          }
         >
-          {feedback.message}
-        </div>
+          <AlertDescription
+            className={
+              feedback.type === 'error' ? 'text-rose-800' : 'text-emerald-800'
+            }
+          >
+            {feedback.message}
+          </AlertDescription>
+        </Alert>
       )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -142,116 +162,124 @@ export default function PoliManagementTab({ polis, onRefresh }) {
           </div>
         ) : (
           polis.map((poli) => (
-            <div
-              key={poli.poli_id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
-            >
-              <div>
-                <span className="inline-block rounded-md bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-700">
-                  Poli #{poli.poli_id}
-                </span>
-                <h3 className="mt-2 text-base font-bold text-slate-900">
-                  {poli.name}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  {poli.desc || 'Belum ada deskripsi poliklinik.'}
-                </p>
-              </div>
+            <Card key={poli.poli_id} className="rounded-2xl ring-slate-200">
+              <CardContent className="flex h-full flex-col justify-between gap-4">
+                <div>
+                  <Badge
+                    variant="secondary"
+                    className="rounded-md bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-700 hover:bg-teal-50"
+                  >
+                    Poli #{poli.poli_id}
+                  </Badge>
+                  <h3 className="mt-2 text-base font-bold text-slate-900">
+                    {poli.name}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    {poli.desc || 'Belum ada deskripsi poliklinik.'}
+                  </p>
+                </div>
 
-              <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                <button
-                  type="button"
-                  onClick={() => openEditModal(poli)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-600 hover:text-teal-700"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  disabled={deletingId === poli.poli_id}
-                  onClick={() => setDeleteTarget(poli)}
-                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
-                >
-                  {deletingId === poli.poli_id ? '...' : 'Hapus'}
-                </button>
-              </div>
-            </div>
+                <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openEditModal(poli)}
+                    className="h-8 rounded-lg text-xs font-semibold hover:border-teal-600 hover:text-teal-700"
+                  >
+                    <Pencil className="size-3.5" />
+                    Edit
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    disabled={deletingId === poli.poli_id}
+                    onClick={() => setDeleteTarget(poli)}
+                    className="h-8 rounded-lg bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                  >
+                    <Trash2 className="size-3.5" />
+                    {deletingId === poli.poli_id ? '...' : 'Hapus'}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
           ))
         )}
       </div>
 
       {/* Modal Tambah / Edit Poliklinik */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingPoli ? 'Edit Poliklinik' : 'Tambah Poliklinik Baru'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-md sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {editingPoli ? 'Edit Poliklinik' : 'Tambah Poliklinik Baru'}
+            </DialogTitle>
+            <DialogDescription>
+              Lengkapi informasi unit layanan poliklinik di bawah ini.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {formError && (
+              <Alert
+                variant="destructive"
+                className="border-rose-200 bg-rose-50 text-rose-800"
               >
-                ✕
-              </button>
+                <AlertDescription className="text-rose-800">
+                  {formError}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="poli-name" className="text-sm font-medium text-slate-700">
+                Nama Poliklinik <span className="text-rose-600">*</span>
+              </Label>
+              <Input
+                id="poli-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Contoh: Poli Gigi & Mulut"
+                className="h-10 rounded-xl px-3.5 text-sm"
+              />
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              {formError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-                  {formError}
-                </div>
-              )}
+            <div className="space-y-1.5">
+              <Label htmlFor="poli-desc" className="text-sm font-medium text-slate-700">
+                Deskripsi Layanan
+              </Label>
+              <Textarea
+                id="poli-desc"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Jelaskan ruang lingkup layanan poliklinik ini..."
+                className="min-h-24 rounded-xl px-3.5 py-2.5 text-sm"
+              />
+            </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Nama Poliklinik <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Poli Gigi & Mulut"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Deskripsi Layanan
-                </label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Jelaskan ruang lingkup layanan poliklinik ini..."
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-xl bg-teal-600 px-5 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
-                >
-                  {saving ? 'Menyimpan...' : 'Simpan Poliklinik'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={() => setModalOpen(false)}
+                className="h-9 rounded-xl text-xs font-semibold"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={saving}
+                className="h-9 rounded-xl px-5 text-xs font-semibold"
+              >
+                {saving ? 'Menyimpan...' : 'Simpan Poliklinik'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Modal Konfirmasi Hapus Poliklinik */}
       <ConfirmModal

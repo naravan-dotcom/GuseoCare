@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import ProfileMenu from '@/components/ProfileMenu';
 import { dashboardPathFor } from '@/lib/roles';
+import { Button } from '@/components/ui/button';
 
 const NAV_ITEMS = [
   { id: 'beranda', label: 'Beranda', href: '/' },
@@ -76,18 +77,16 @@ export default function Navbar({ user }) {
             <ProfileMenu user={user} />
           ) : (
             <>
-              <Link
-                href="/login"
-                className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              <Button
+                asChild
+                variant="ghost"
+                className="h-9 px-4 font-semibold text-slate-700"
               >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700"
-              >
-                Daftar Pasien
-              </Link>
+                <Link href="/login">Masuk</Link>
+              </Button>
+              <Button asChild className="h-9 px-4 font-semibold">
+                <Link href="/register">Daftar Pasien</Link>
+              </Button>
             </>
           )}
         </div>

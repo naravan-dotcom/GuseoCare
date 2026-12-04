@@ -17,6 +17,35 @@ import {
   updateMedicineAction,
 } from '@/app/actions/medicines';
 import { updateAppointmentAction } from '@/app/actions/appointments';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function AdminDashboard({
   user,
@@ -383,15 +412,24 @@ export default function AdminDashboard({
             </div>
 
             {prsFeedback.message && (
-              <div
-                className={`rounded-xl border px-4 py-3 text-sm ${
+              <Alert
+                variant={prsFeedback.type === 'error' ? 'destructive' : 'default'}
+                className={
                   prsFeedback.type === 'error'
                     ? 'border-rose-200 bg-rose-50 text-rose-800'
                     : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }`}
+                }
               >
-                {prsFeedback.message}
-              </div>
+                <AlertDescription
+                  className={
+                    prsFeedback.type === 'error'
+                      ? 'text-rose-800'
+                      : 'text-emerald-800'
+                  }
+                >
+                  {prsFeedback.message}
+                </AlertDescription>
+              </Alert>
             )}
 
             <div className="flex flex-wrap items-center gap-2">
@@ -407,18 +445,20 @@ export default function AdminDashboard({
                   label: `Sudah Diambil (${completedPrsCount})`,
                 },
               ].map((pill) => (
-                <button
+                <Button
                   key={pill.id}
                   type="button"
+                  variant={prsFilter === pill.id ? 'default' : 'outline'}
+                  size="sm"
                   onClick={() => setPrsFilter(pill.id)}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
                     prsFilter === pill.id
-                      ? 'border-teal-600 bg-teal-600 text-white'
-                      : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
+                      ? ''
+                      : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
                   }`}
                 >
                   {pill.label}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -460,8 +500,9 @@ export default function AdminDashboard({
 
                         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
                           {prs.status === 'menunggu diproses' && (
-                            <button
+                            <Button
                               type="button"
+                              size="sm"
                               disabled={processingPrsId === prs.prs_id}
                               onClick={() =>
                                 handleUpdatePrescriptionStatus(
@@ -469,17 +510,18 @@ export default function AdminDashboard({
                                   'siap diambil'
                                 )
                               }
-                              className="rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
+                              className="h-9 rounded-xl px-4 text-xs font-semibold"
                             >
                               {processingPrsId === prs.prs_id
                                 ? 'Memproses...'
                                 : 'Proses & Siapkan Obat'}
-                            </button>
+                            </Button>
                           )}
 
                           {prs.status === 'siap diambil' && (
-                            <button
+                            <Button
                               type="button"
+                              size="sm"
                               disabled={processingPrsId === prs.prs_id}
                               onClick={() =>
                                 handleUpdatePrescriptionStatus(
@@ -487,12 +529,12 @@ export default function AdminDashboard({
                                   'sudah diambil'
                                 )
                               }
-                              className="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
+                              className="h-9 rounded-xl bg-slate-900 px-4 text-xs font-semibold hover:bg-slate-800"
                             >
                               {processingPrsId === prs.prs_id
                                 ? 'Memproses...'
                                 : 'Tandai Sudah Diambil'}
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -508,40 +550,51 @@ export default function AdminDashboard({
 
                       {Array.isArray(prs.items) && prs.items.length > 0 && (
                         <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
-                          <table className="w-full text-left text-sm">
-                            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                              <tr>
-                                <th className="px-4 py-2.5">Nama Obat</th>
-                                <th className="px-4 py-2.5">Kategori</th>
-                                <th className="px-4 py-2.5">Jumlah Resep</th>
-                                <th className="px-4 py-2.5">Stok Gudang</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200">
+                          <Table>
+                            <TableHeader className="bg-slate-50">
+                              <TableRow className="border-slate-200 hover:bg-transparent">
+                                <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
+                                  Nama Obat
+                                </TableHead>
+                                <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
+                                  Kategori
+                                </TableHead>
+                                <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
+                                  Jumlah Resep
+                                </TableHead>
+                                <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
+                                  Stok Gudang
+                                </TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
                               {prs.items.map((item, idx) => {
                                 const insufficient =
                                   prs.status === 'menunggu diproses' &&
                                   Number(item.current_stock) < Number(item.quantity);
                                 return (
-                                  <tr key={item.prsi_id || idx}>
-                                    <td className="px-4 py-3 font-semibold text-slate-900">
+                                  <TableRow
+                                    key={item.prsi_id || idx}
+                                    className="border-slate-200 hover:bg-slate-50/70"
+                                  >
+                                    <TableCell className="px-4 py-3 font-semibold text-slate-900">
                                       {item.medicine_name}
-                                    </td>
-                                    <td className="px-4 py-3">
-                                      <span
+                                    </TableCell>
+                                    <TableCell className="px-4 py-3">
+                                      <Badge
                                         className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${
                                           item.medicine_type === 'keras'
-                                            ? 'bg-rose-100 text-rose-800'
-                                            : 'bg-slate-100 text-slate-700'
+                                            ? 'bg-rose-100 text-rose-800 hover:bg-rose-100'
+                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-100'
                                         }`}
                                       >
                                         {item.medicine_type}
-                                      </span>
-                                    </td>
-                                    <td className="px-4 py-3 font-medium text-slate-800">
+                                      </Badge>
+                                    </TableCell>
+                                    <TableCell className="px-4 py-3 font-medium text-slate-800">
                                       {item.quantity} unit
-                                    </td>
-                                    <td
+                                    </TableCell>
+                                    <TableCell
                                       className={`px-4 py-3 font-semibold ${
                                         insufficient
                                           ? 'text-rose-600'
@@ -550,12 +603,12 @@ export default function AdminDashboard({
                                     >
                                       {item.current_stock} unit
                                       {insufficient && ' (Kurang)'}
-                                    </td>
-                                  </tr>
+                                    </TableCell>
+                                  </TableRow>
                                 );
                               })}
-                            </tbody>
-                          </table>
+                            </TableBody>
+                          </Table>
                         </div>
                       )}
                     </div>
@@ -579,25 +632,33 @@ export default function AdminDashboard({
                   tidak digunakan.
                 </p>
               </div>
-              <button
-                type="button"
+              <Button
                 onClick={openAddMedicineModal}
-                className="rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700"
+                className="h-9 rounded-xl px-4 text-xs font-semibold"
               >
                 + Tambah Obat Baru
-              </button>
+              </Button>
             </div>
 
             {medFeedback.message && (
-              <div
-                className={`rounded-xl border px-4 py-3 text-sm ${
+              <Alert
+                variant={medFeedback.type === 'error' ? 'destructive' : 'default'}
+                className={
                   medFeedback.type === 'error'
                     ? 'border-rose-200 bg-rose-50 text-rose-800'
                     : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }`}
+                }
               >
-                {medFeedback.message}
-              </div>
+                <AlertDescription
+                  className={
+                    medFeedback.type === 'error'
+                      ? 'text-rose-800'
+                      : 'text-emerald-800'
+                  }
+                >
+                  {medFeedback.message}
+                </AlertDescription>
+              </Alert>
             )}
 
             {/* Filter Status Stok & Pencarian */}
@@ -609,76 +670,79 @@ export default function AdminDashboard({
                   { id: 'low', label: `Stok Menipis (${lowStockCount})` },
                   { id: 'empty', label: `Stok Habis (${emptyMedCount})` },
                 ].map((pill) => (
-                  <button
+                  <Button
                     key={pill.id}
                     type="button"
+                    variant={medStockFilter === pill.id ? 'default' : 'outline'}
+                    size="sm"
                     onClick={() => setMedStockFilter(pill.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
                       medStockFilter === pill.id
-                        ? 'border-teal-600 bg-teal-600 text-white'
-                        : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
+                        ? ''
+                        : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
                     }`}
                   >
                     {pill.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
-                <input
+                <Input
                   type="text"
                   value={medSearch}
                   onChange={(e) => setMedSearch(e.target.value)}
                   placeholder="Cari nama obat, deskripsi, atau kategori..."
-                  className="w-64 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
+                  className="h-9 w-64 rounded-xl px-4 text-xs"
                 />
-                <select
-                  value={medSort}
-                  onChange={(e) => setMedSort(e.target.value)}
-                  className="shrink-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none"
-                >
-                  <option value="name-asc">Urutkan: Nama A–Z</option>
-                  <option value="name-desc">Urutkan: Nama Z–A</option>
-                  <option value="stock-asc">Urutkan: Stok Terendah</option>
-                  <option value="stock-desc">Urutkan: Stok Tertinggi</option>
-                </select>
+                <Select value={medSort} onValueChange={setMedSort}>
+                  <SelectTrigger className="h-9 w-auto shrink-0 rounded-xl px-3 text-xs font-medium">
+                    <SelectValue placeholder="Urutkan" />
+                  </SelectTrigger>
+                  <SelectContent align="end">
+                    <SelectItem value="name-asc">Urutkan: Nama A–Z</SelectItem>
+                    <SelectItem value="name-desc">Urutkan: Nama Z–A</SelectItem>
+                    <SelectItem value="stock-asc">Urutkan: Stok Terendah</SelectItem>
+                    <SelectItem value="stock-desc">Urutkan: Stok Tertinggi</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                  <tr>
-                    <th className="px-5 py-3.5">Nama Obat</th>
-                    <th className="px-5 py-3.5">Deskripsi</th>
-                    <th className="px-5 py-3.5">Kategori</th>
-                    <th className="px-5 py-3.5">Stok</th>
-                    <th className="px-5 py-3.5 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
+              <Table>
+                <TableHeader className="bg-slate-50">
+                  <TableRow className="border-slate-200 hover:bg-transparent">
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">Nama Obat</TableHead>
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">Deskripsi</TableHead>
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">Kategori</TableHead>
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">Stok</TableHead>
+                    <TableHead className="px-5 py-3.5 text-right text-xs font-semibold uppercase text-slate-600">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {visibleMedicines.length === 0 ? (
-                    <tr>
-                      <td
+                    <TableRow>
+                      <TableCell
                         colSpan={5}
                         className="px-5 py-10 text-center text-sm text-slate-500"
                       >
                         Data obat tidak ditemukan.
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ) : (
                     visibleMedicines.map((med) => {
                       const stock = Number(med.stock);
                       const isLow = stock <= 10;
                       return (
-                        <tr key={med.med_id} className="hover:bg-slate-50/70">
-                          <td className="px-5 py-3.5 font-semibold text-slate-900">
+                        <TableRow key={med.med_id} className="border-slate-200 hover:bg-slate-50/70">
+                          <TableCell className="px-5 py-3.5 font-semibold text-slate-900">
                             {med.name}
-                          </td>
-                          <td className="px-5 py-3.5 text-xs text-slate-600">
+                          </TableCell>
+                          <TableCell className="px-5 py-3.5 text-xs text-slate-600">
                             {med.desc || '-'}
-                          </td>
-                          <td className="px-5 py-3.5">
+                          </TableCell>
+                          <TableCell className="px-5 py-3.5">
                             <span
                               className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${
                                 med.type === 'keras'
@@ -688,8 +752,8 @@ export default function AdminDashboard({
                             >
                               {med.type}
                             </span>
-                          </td>
-                          <td className="px-5 py-3.5">
+                          </TableCell>
+                          <TableCell className="px-5 py-3.5">
                             <span
                               className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-bold ${
                                 stock === 0
@@ -701,32 +765,34 @@ export default function AdminDashboard({
                             >
                               {stock === 0 ? 'Habis (0)' : `${stock} unit`}
                             </span>
-                          </td>
-                          <td className="px-5 py-3.5 text-right">
+                          </TableCell>
+                          <TableCell className="px-5 py-3.5 text-right">
                             <div className="inline-flex items-center gap-2">
-                              <button
-                                type="button"
+                              <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => openEditMedicineModal(med)}
-                                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-600 hover:text-teal-700"
+                                className="h-8 rounded-lg text-xs font-semibold hover:border-teal-600 hover:text-teal-700"
                               >
                                 Edit / Restok
-                              </button>
-                              <button
-                                type="button"
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                size="sm"
                                 disabled={deletingMedId === med.med_id}
                                 onClick={() => setDeleteMedTarget(med)}
-                                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                                className="h-8 rounded-lg bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                               >
                                 Hapus
-                              </button>
+                              </Button>
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       );
                     })
                   )}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         )}
@@ -745,15 +811,24 @@ export default function AdminDashboard({
             </div>
 
             {aptFeedback.message && (
-              <div
-                className={`rounded-xl border px-4 py-3 text-sm ${
+              <Alert
+                variant={aptFeedback.type === 'error' ? 'destructive' : 'default'}
+                className={
                   aptFeedback.type === 'error'
                     ? 'border-rose-200 bg-rose-50 text-rose-800'
                     : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }`}
+                }
               >
-                {aptFeedback.message}
-              </div>
+                <AlertDescription
+                  className={
+                    aptFeedback.type === 'error'
+                      ? 'text-rose-800'
+                      : 'text-emerald-800'
+                  }
+                >
+                  {aptFeedback.message}
+                </AlertDescription>
+              </Alert>
             )}
 
             <div className="flex flex-wrap items-center gap-2">
@@ -767,111 +842,114 @@ export default function AdminDashboard({
                 { id: 'done', label: 'Selesai Diperiksa' },
                 { id: 'closed', label: 'Ditolak / Dibatalkan' },
               ].map((pill) => (
-                <button
+                <Button
                   key={pill.id}
                   type="button"
+                  variant={aptFilter === pill.id ? 'default' : 'outline'}
+                  size="sm"
                   onClick={() => setAptFilter(pill.id)}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
                     aptFilter === pill.id
-                      ? 'border-teal-600 bg-teal-600 text-white'
-                      : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
+                      ? ''
+                      : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
                   }`}
                 >
                   {pill.label}
-                </button>
+                </Button>
               ))}
             </div>
 
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                  <tr>
-                    <th className="px-5 py-3.5">ID</th>
-                    <th className="px-5 py-3.5">Pasien</th>
-                    <th className="px-5 py-3.5">Dokter &amp; Poli</th>
-                    <th className="px-5 py-3.5">Jadwal</th>
-                    <th className="px-5 py-3.5">Status</th>
-                    <th className="px-5 py-3.5 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
+              <Table>
+                <TableHeader className="bg-slate-50">
+                  <TableRow className="border-slate-200 hover:bg-transparent">
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">ID</TableHead>
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">Pasien</TableHead>
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">Dokter &amp; Poli</TableHead>
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">Jadwal</TableHead>
+                    <TableHead className="px-5 py-3.5 text-xs font-semibold uppercase text-slate-600">Status</TableHead>
+                    <TableHead className="px-5 py-3.5 text-right text-xs font-semibold uppercase text-slate-600">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {visibleAppointments.length === 0 ? (
-                    <tr>
-                      <td
+                    <TableRow>
+                      <TableCell
                         colSpan={6}
                         className="px-5 py-10 text-center text-sm text-slate-500"
                       >
                         Tidak ada janji temu pada kategori ini.
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ) : (
                     visibleAppointments.map((apt) => (
-                      <tr key={apt.apt_id} className="hover:bg-slate-50/70">
-                        <td className="px-5 py-3.5 font-bold text-slate-700">
+                      <TableRow key={apt.apt_id} className="border-slate-200 hover:bg-slate-50/70">
+                        <TableCell className="px-5 py-3.5 font-bold text-slate-700">
                           #{apt.apt_id}
-                        </td>
-                        <td className="px-5 py-3.5">
+                        </TableCell>
+                        <TableCell className="px-5 py-3.5">
                           <div className="font-semibold text-slate-900">
                             {apt.patient_name}
                           </div>
                           <div className="max-w-xs truncate text-xs text-slate-500">
                             {apt.complaint}
                           </div>
-                        </td>
-                        <td className="px-5 py-3.5">
+                        </TableCell>
+                        <TableCell className="px-5 py-3.5">
                           <div className="font-semibold text-slate-900">
                             {apt.doctor_name}
                           </div>
                           <div className="text-xs text-teal-700">
                             {apt.poli_name}
                           </div>
-                        </td>
-                        <td className="px-5 py-3.5 text-xs text-slate-700">
+                        </TableCell>
+                        <TableCell className="px-5 py-3.5 text-xs text-slate-700">
                           <div className="font-medium">
                             {formatDateID(apt.booking_date || apt.apt_date)}
                           </div>
                           <div className="text-slate-500">
                             Pukul {String(apt.start_time).slice(0, 5)} WITA
                           </div>
-                        </td>
-                        <td className="px-5 py-3.5">
+                        </TableCell>
+                        <TableCell className="px-5 py-3.5">
                           <StatusBadge status={apt.status} />
-                        </td>
-                        <td className="px-5 py-3.5 text-right">
+                        </TableCell>
+                        <TableCell className="px-5 py-3.5 text-right">
                           {apt.status === 'pending' ? (
                             <div className="inline-flex items-center gap-2">
-                              <button
-                                type="button"
+                              <Button
+                                size="sm"
                                 disabled={processingAptId === apt.apt_id}
                                 onClick={() =>
                                   handleApproveAppointment(apt.apt_id)
                                 }
-                                className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
+                                className="h-8 rounded-lg px-3 text-xs font-semibold"
                               >
                                 Setujui
-                              </button>
-                              <button
-                                type="button"
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                size="sm"
                                 disabled={processingAptId === apt.apt_id}
                                 onClick={() => {
                                   setRejectTarget(apt);
                                   setRejectReason('');
                                   setRejectError('');
                                 }}
-                                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                                className="h-8 rounded-lg bg-rose-50 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                               >
                                 Tolak
-                              </button>
+                              </Button>
                             </div>
                           ) : (
                             <span className="text-xs text-slate-400">-</span>
                           )}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))
                   )}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         )}
@@ -902,163 +980,179 @@ export default function AdminDashboard({
       </div>
 
       {/* MODAL TAMBAH / EDIT OBAT */}
-      {medModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingMed ? `Edit / Restok: ${editingMed.name}` : 'Tambah Obat Baru'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setMedModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      <Dialog open={medModalOpen} onOpenChange={setMedModalOpen}>
+        <DialogContent className="max-w-md sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {editingMed ? `Edit / Restok: ${editingMed.name}` : 'Tambah Obat Baru'}
+            </DialogTitle>
+            <DialogDescription>
+              Lengkapi data obat, kategori, dan jumlah stok farmasi.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSaveMedicine} className="space-y-4">
+            {medError && (
+              <Alert
+                variant="destructive"
+                className="border-rose-200 bg-rose-50 text-rose-800"
               >
-                ✕
-              </button>
+                <AlertDescription className="text-rose-800">
+                  {medError}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="med-name" className="text-sm font-medium text-slate-700">
+                Nama Obat <span className="text-rose-600">*</span>
+              </Label>
+              <Input
+                id="med-name"
+                type="text"
+                required
+                value={medName}
+                onChange={(e) => setMedName(e.target.value)}
+                placeholder="Contoh: Paracetamol 500mg"
+                className="h-10 rounded-xl px-3.5 text-sm"
+              />
             </div>
 
-            <form onSubmit={handleSaveMedicine} className="mt-4 space-y-4">
-              {medError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-                  {medError}
-                </div>
-              )}
+            <div className="space-y-1.5">
+              <Label htmlFor="med-desc" className="text-sm font-medium text-slate-700">
+                Deskripsi / Indikasi (Opsional)
+              </Label>
+              <Textarea
+                id="med-desc"
+                rows={2}
+                value={medDesc}
+                onChange={(e) => setMedDesc(e.target.value)}
+                placeholder="Contoh: Analgesik dan penurun demam"
+                className="min-h-20 rounded-xl px-3.5 py-2.5 text-sm"
+              />
+            </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Nama Obat <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  type="text"
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="med-type" className="text-sm font-medium text-slate-700">
+                  Kategori <span className="text-rose-600">*</span>
+                </Label>
+                <Select value={medType} onValueChange={setMedType}>
+                  <SelectTrigger id="med-type" className="h-10 w-full rounded-xl px-3.5 text-sm">
+                    <SelectValue placeholder="Pilih kategori" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="biasa">Biasa</SelectItem>
+                    <SelectItem value="keras">Keras</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="med-stock" className="text-sm font-medium text-slate-700">
+                  Jumlah Stok <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="med-stock"
+                  type="number"
+                  min={0}
                   required
-                  value={medName}
-                  onChange={(e) => setMedName(e.target.value)}
-                  placeholder="Contoh: Paracetamol 500mg"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                  value={medStock}
+                  onChange={(e) => setMedStock(e.target.value)}
+                  className="h-10 rounded-xl px-3.5 text-sm"
                 />
               </div>
+            </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Deskripsi / Indikasi (Opsional)
-                </label>
-                <textarea
-                  rows={2}
-                  value={medDesc}
-                  onChange={(e) => setMedDesc(e.target.value)}
-                  placeholder="Contoh: Analgesik dan penurun demam"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Kategori <span className="text-rose-600">*</span>
-                  </label>
-                  <select
-                    value={medType}
-                    onChange={(e) => setMedType(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                  >
-                    <option value="biasa">Biasa</option>
-                    <option value="keras">Keras</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Jumlah Stok <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    required
-                    value={medStock}
-                    onChange={(e) => setMedStock(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-                <button
-                  type="button"
-                  disabled={savingMed}
-                  onClick={() => setMedModalOpen(false)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingMed}
-                  className="rounded-xl bg-teal-600 px-5 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
-                >
-                  {savingMed ? 'Menyimpan...' : 'Simpan Data Obat'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={savingMed}
+                onClick={() => setMedModalOpen(false)}
+                className="h-9 rounded-xl text-xs font-semibold"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={savingMed}
+                className="h-9 rounded-xl px-5 text-xs font-semibold"
+              >
+                {savingMed ? 'Menyimpan...' : 'Simpan Data Obat'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* MODAL TOLAK JANJI TEMU OLEH ADMIN */}
-      {rejectTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-slate-900">
-              Tolak Janji Temu #{rejectTarget.apt_id}
-            </h3>
-            <p className="mt-1 text-xs text-slate-500">
+      <Dialog
+        open={Boolean(rejectTarget)}
+        onOpenChange={(open) => {
+          if (!open && !rejecting) setRejectTarget(null);
+        }}
+      >
+        <DialogContent className="max-w-md sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Tolak Janji Temu #{rejectTarget?.apt_id}
+            </DialogTitle>
+            <DialogDescription>
               Pasien:{' '}
-              <strong className="text-slate-800">{rejectTarget.patient_name}</strong>{' '}
-              • Dokter: {rejectTarget.doctor_name}
-            </p>
+              <strong className="text-slate-800">{rejectTarget?.patient_name}</strong>{' '}
+              • Dokter: {rejectTarget?.doctor_name}
+            </DialogDescription>
+          </DialogHeader>
 
-            <form onSubmit={handleRejectSubmit} className="mt-4 space-y-4">
-              {rejectError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+          <form onSubmit={handleRejectSubmit} className="space-y-4">
+            {rejectError && (
+              <Alert
+                variant="destructive"
+                className="border-rose-200 bg-rose-50 text-rose-800"
+              >
+                <AlertDescription className="text-rose-800">
                   {rejectError}
-                </div>
-              )}
+                </AlertDescription>
+              </Alert>
+            )}
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  Alasan Penolakan <span className="text-rose-600">*</span>
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  placeholder="Contoh: Dokter berhalangan hadir, silakan pilih jadwal lain..."
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-              </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="reject-reason" className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Alasan Penolakan <span className="text-rose-600">*</span>
+              </Label>
+              <Textarea
+                id="reject-reason"
+                rows={3}
+                required
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Contoh: Dokter berhalangan hadir, silakan pilih jadwal lain..."
+                className="min-h-24 rounded-xl px-3.5 py-2.5 text-sm"
+              />
+            </div>
 
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  disabled={rejecting}
-                  onClick={() => setRejectTarget(null)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={rejecting}
-                  className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
-                >
-                  {rejecting ? 'Mengirim...' : 'Konfirmasi Penolakan'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={rejecting}
+                onClick={() => setRejectTarget(null)}
+                className="h-9 rounded-xl text-xs font-semibold"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={rejecting}
+                className="h-9 rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white hover:bg-rose-700"
+              >
+                {rejecting ? 'Mengirim...' : 'Konfirmasi Penolakan'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* MODAL KONFIRMASI HAPUS OBAT */}
       <ConfirmModal

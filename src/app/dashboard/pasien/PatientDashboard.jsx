@@ -20,6 +20,36 @@ import {
   createAppointmentAction,
   updateAppointmentAction,
 } from '@/app/actions/appointments';
+import ConfirmModal from '@/components/ConfirmModal';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function PatientDashboard({
   user,
@@ -381,94 +411,78 @@ export default function PatientDashboard({
                 </div>
 
                 {feedback.message && (
-                  <div
-                    className={`mt-5 rounded-xl border px-4 py-3 text-sm ${
+                  <Alert
+                    variant={feedback.type === 'error' ? 'destructive' : 'default'}
+                    className={
                       feedback.type === 'error'
-                        ? 'border-rose-200 bg-rose-50 text-rose-800'
-                        : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    }`}
+                        ? 'mt-5 border-rose-200 bg-rose-50 text-rose-800'
+                        : 'mt-5 border-emerald-200 bg-emerald-50 text-emerald-800'
+                    }
                   >
-                    {feedback.message}
-                  </div>
+                    <AlertDescription
+                      className={
+                        feedback.type === 'error'
+                          ? 'text-rose-800'
+                          : 'text-emerald-800'
+                      }
+                    >
+                      {feedback.message}
+                    </AlertDescription>
+                  </Alert>
                 )}
 
                 <form onSubmit={handleBookingSubmit} className="mt-6 space-y-5">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <div className="space-y-1.5">
+                      <Label className="text-sm font-medium text-slate-700">
                         1. Unit Poliklinik
-                      </label>
-                      <div className="relative">
-                        <select
-                          value={selectedPoli}
-                          onChange={(e) => {
-                            setSelectedPoli(e.target.value);
-                            setSelectedDoctorId('');
-                            setSelectedSchId('');
-                          }}
-                          className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                        >
+                      </Label>
+                      <Select
+                        value={selectedPoli}
+                        onValueChange={(value) => {
+                          setSelectedPoli(value);
+                          setSelectedDoctorId('');
+                          setSelectedSchId('');
+                        }}
+                      >
+                        <SelectTrigger className="h-10 w-full rounded-xl px-3.5 text-sm">
+                          <SelectValue placeholder="Pilih poliklinik" />
+                        </SelectTrigger>
+                        <SelectContent>
                           {poliOptions.map((poli) => (
-                            <option key={poli} value={poli}>
+                            <SelectItem key={poli} value={poli}>
                               {poli === 'Semua' ? 'Semua Poliklinik' : poli}
-                            </option>
+                            </SelectItem>
                           ))}
-                        </select>
-                        <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500">
-                          <svg
-                            className="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M19 9l-7 7-7-7"
-                            />
-                          </svg>
-                        </span>
-                      </div>
+                        </SelectContent>
+                      </Select>
                     </div>
 
-                    <div>
-                      <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <div className="space-y-1.5">
+                      <Label className="text-sm font-medium text-slate-700">
                         2. Dokter Pemeriksa <span className="text-rose-600">*</span>
-                      </label>
-                      <div className="relative">
-                        <select
-                          required
-                          value={selectedDoctorId}
-                          onChange={(e) => {
-                            setSelectedDoctorId(e.target.value);
-                            setSelectedSchId('');
-                          }}
-                          className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-10 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                        >
-                          <option value="">-- Pilih Dokter --</option>
+                      </Label>
+                      <Select
+                        value={selectedDoctorId}
+                        onValueChange={(value) => {
+                          setSelectedDoctorId(value);
+                          setSelectedSchId('');
+                        }}
+                      >
+                        <SelectTrigger className="h-10 w-full rounded-xl px-3.5 text-sm">
+                          <SelectValue placeholder="Pilih dokter" />
+                        </SelectTrigger>
+                        <SelectContent>
                           {filteredDoctors.map((doc) => (
-                            <option key={doc.doctor_id} value={doc.doctor_id}>
+                            <SelectItem
+                              key={doc.doctor_id}
+                              value={String(doc.doctor_id)}
+                            >
                               {doc.name} ({doc.poli_name})
-                            </option>
+                            </SelectItem>
                           ))}
-                        </select>
-                        <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-500">
-                          <svg
-                            className="h-4 w-4"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M19 9l-7 7-7-7"
-                            />
-                          </svg>
-                        </span>
-                      </div>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 
@@ -486,13 +500,14 @@ export default function PatientDashboard({
                         {selectedDoctor.schedules.map((sch) => {
                           const isSelected = String(selectedSchId) === String(sch.sch_id);
                           return (
-                            <button
+                            <Button
                               key={sch.sch_id}
                               type="button"
+                              variant={isSelected ? 'default' : 'outline'}
                               onClick={() => setSelectedSchId(String(sch.sch_id))}
-                              className={`rounded-xl border px-3.5 py-3 text-left transition ${
+                              className={`h-auto justify-start whitespace-normal rounded-xl px-3.5 py-3 text-left ${
                                 isSelected
-                                  ? 'border-teal-600 bg-teal-600 text-white'
+                                  ? ''
                                   : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-teal-400 hover:bg-white'
                               }`}
                             >
@@ -506,24 +521,25 @@ export default function PatientDashboard({
                               >
                                 Pukul {String(sch.start_time).slice(0, 5)} WITA
                               </span>
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
                     )}
                   </div>
 
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="apt-date" className="text-sm font-medium text-slate-700">
                       4. Tanggal Kunjungan <span className="text-rose-600">*</span>
-                    </label>
-                    <input
+                    </Label>
+                    <Input
+                      id="apt-date"
                       type="date"
                       required
                       min={todayStr}
                       value={aptDate}
                       onChange={(e) => setAptDate(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none sm:max-w-xs"
+                      className="h-10 w-full rounded-xl px-3.5 text-sm sm:max-w-xs"
                     />
                     {selectedSchedule && (
                       <p className="mt-1.5 text-xs text-slate-500">
@@ -542,27 +558,28 @@ export default function PatientDashboard({
                     )}
                   </div>
 
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      5. Keluhan Utama & Gejala <span className="text-rose-600">*</span>
-                    </label>
-                    <textarea
+                  <div className="space-y-1.5">
+                    <Label htmlFor="apt-complaint" className="text-sm font-medium text-slate-700">
+                      5. Keluhan Utama &amp; Gejala <span className="text-rose-600">*</span>
+                    </Label>
+                    <Textarea
+                      id="apt-complaint"
                       rows={3}
                       required
                       value={complaint}
                       onChange={(e) => setComplaint(e.target.value)}
                       placeholder="Jelaskan keluhan medis atau gejala yang Anda rasakan..."
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                      className="min-h-24 rounded-xl px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
-                  <button
+                  <Button
                     type="submit"
                     disabled={submitting || Boolean(isDayMismatch)}
-                    className="rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-11 rounded-xl px-6 text-sm font-semibold"
                   >
                     {submitting ? 'Mengirim Pengajuan...' : 'Ajukan Janji Temu'}
-                  </button>
+                  </Button>
                 </form>
               </div>
             </div>
@@ -643,13 +660,12 @@ export default function PatientDashboard({
                   Jadwal aktif diurutkan berdasarkan tanggal kunjungan terdekat.
                 </p>
               </div>
-              <button
-                type="button"
+              <Button
                 onClick={navigateToBookingForm}
-                className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-700"
+                className="h-9 rounded-xl px-4 text-xs font-semibold"
               >
                 + Buat Janji Baru
-              </button>
+              </Button>
             </div>
 
             {/* Filter Pill Status */}
@@ -661,18 +677,20 @@ export default function PatientDashboard({
               ].map((pill) => {
                 const isPillActive = aptFilter === pill.id;
                 return (
-                  <button
+                  <Button
                     key={pill.id}
                     type="button"
+                    variant={isPillActive ? 'default' : 'outline'}
+                    size="sm"
                     onClick={() => setAptFilter(pill.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
                       isPillActive
-                        ? 'border-teal-600 bg-teal-600 text-white'
-                        : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
+                        ? ''
+                        : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
                     }`}
                   >
                     {pill.label}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -685,13 +703,12 @@ export default function PatientDashboard({
                     : 'Tidak ada janji temu pada kategori filter ini.'}
                 </p>
                 {appointments.length === 0 && (
-                  <button
-                    type="button"
+                  <Button
                     onClick={navigateToBookingForm}
-                    className="mt-4 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-700"
+                    className="mt-4 h-9 rounded-xl px-4 text-xs font-semibold"
                   >
                     + Buat Janji Temu Pertama
-                  </button>
+                  </Button>
                 )}
               </div>
             ) : (
@@ -712,17 +729,20 @@ export default function PatientDashboard({
                     >
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                          <Badge
+                            variant="secondary"
+                            className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700"
+                          >
                             #{apt.apt_id}
-                          </span>
+                          </Badge>
                           <span className="text-xs font-semibold text-teal-700">
                             {apt.poli_name}
                           </span>
                           <StatusBadge status={apt.status} />
                           {isNearestActive && (
-                            <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700">
+                            <Badge className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 hover:bg-teal-50">
                               Jadwal Terdekat
-                            </span>
+                            </Badge>
                           )}
                         </div>
 
@@ -751,23 +771,25 @@ export default function PatientDashboard({
 
                       {apt.status === 'pending' && (
                         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                          <button
-                            type="button"
+                          <Button
+                            variant="outline"
+                            size="sm"
                             onClick={() => openRescheduleModal(apt)}
-                            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-teal-600 hover:text-teal-700"
+                            className="h-9 rounded-xl text-xs font-semibold hover:border-teal-600 hover:text-teal-700"
                           >
                             Ubah Jadwal
-                          </button>
-                          <button
-                            type="button"
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             disabled={cancellingId === apt.apt_id}
                             onClick={() => setCancelTarget(apt)}
-                            className="rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+                            className="h-9 rounded-xl border-rose-300 text-xs font-semibold text-rose-700 hover:bg-rose-50 hover:text-rose-700"
                           >
                             {cancellingId === apt.apt_id
                               ? 'Membatalkan...'
                               : 'Batalkan Janji'}
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>
@@ -800,13 +822,12 @@ export default function PatientDashboard({
                   Hasil diagnosis dokter dan rincian resep obat akan muncul di sini
                   setelah konsultasi Anda selesai diperiksa.
                 </p>
-                <button
-                  type="button"
+                <Button
                   onClick={navigateToBookingForm}
-                  className="mt-5 rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-teal-700"
+                  className="mt-5 h-9 rounded-xl px-4 text-xs font-semibold"
                 >
                   + Buat Janji Konsultasi
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="grid gap-6">
@@ -829,17 +850,18 @@ export default function PatientDashboard({
                         {rec.prs_id && rec.prescription_status && (
                           <StatusBadge status={rec.prescription_status} />
                         )}
-                        <button
-                          type="button"
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() =>
                             printMedicalRecordPDF(rec, {
                               patientName: user?.name,
                             })
                           }
-                          className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+                          className="h-8 rounded-xl text-xs font-semibold hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
                         >
                           Cetak / Unduh PDF
-                        </button>
+                        </Button>
                       </div>
                     </div>
 
@@ -883,38 +905,47 @@ export default function PatientDashboard({
                           </div>
 
                           <div className="overflow-x-auto rounded-xl border border-slate-200">
-                            <table className="w-full text-left text-sm">
-                              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                                <tr>
-                                  <th className="px-4 py-2.5">Nama Obat</th>
-                                  <th className="px-4 py-2.5">Kategori</th>
-                                  <th className="px-4 py-2.5">Jumlah</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-slate-200">
+                            <Table>
+                              <TableHeader className="bg-slate-50">
+                                <TableRow className="border-slate-200 hover:bg-transparent">
+                                  <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
+                                    Nama Obat
+                                  </TableHead>
+                                  <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
+                                    Kategori
+                                  </TableHead>
+                                  <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
+                                    Jumlah
+                                  </TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
                                 {rec.prescription_items.map((item, idx) => (
-                                  <tr key={item.prsi_id || idx}>
-                                    <td className="px-4 py-3 font-semibold text-slate-900">
+                                  <TableRow
+                                    key={item.prsi_id || idx}
+                                    className="border-slate-200 hover:bg-slate-50/70"
+                                  >
+                                    <TableCell className="px-4 py-3 font-semibold text-slate-900">
                                       {item.medicine_name}
-                                    </td>
-                                    <td className="px-4 py-3">
-                                      <span
+                                    </TableCell>
+                                    <TableCell className="px-4 py-3">
+                                      <Badge
                                         className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${
                                           item.medicine_type === 'keras'
-                                            ? 'bg-rose-100 text-rose-800'
-                                            : 'bg-slate-100 text-slate-700'
+                                            ? 'bg-rose-100 text-rose-800 hover:bg-rose-100'
+                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-100'
                                         }`}
                                       >
                                         {item.medicine_type}
-                                      </span>
-                                    </td>
-                                    <td className="px-4 py-3 font-medium text-slate-800">
+                                      </Badge>
+                                    </TableCell>
+                                    <TableCell className="px-4 py-3 font-medium text-slate-800">
                                       {item.quantity} unit
-                                    </td>
-                                  </tr>
+                                    </TableCell>
+                                  </TableRow>
                                 ))}
-                              </tbody>
-                            </table>
+                              </TableBody>
+                            </Table>
                           </div>
                         </div>
                       )}
@@ -927,165 +958,152 @@ export default function PatientDashboard({
       </main>
 
       {/* MODAL KONFIRMASI PEMBATALAN JANJI TEMU */}
-      {cancelTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-slate-900">
-              Batalkan Janji Temu #{cancelTarget.apt_id}?
-            </h3>
-            <p className="mt-2 text-sm text-slate-600">
-              Anda akan membatalkan konsultasi dengan{' '}
-              <strong className="text-slate-900">{cancelTarget.doctor_name}</strong> pada{' '}
-              <strong className="text-slate-900">
-                {formatDateID(cancelTarget.booking_date || cancelTarget.apt_date)}
-              </strong>{' '}
-              pukul {String(cancelTarget.start_time).slice(0, 5)} WITA. Tindakan ini tidak
-              dapat diurungkan.
-            </p>
-
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                disabled={Boolean(cancellingId)}
-                onClick={() => setCancelTarget(null)}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                Kembali
-              </button>
-              <button
-                type="button"
-                disabled={Boolean(cancellingId)}
-                onClick={confirmCancelAppointment}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
-              >
-                {cancellingId ? 'Membatalkan...' : 'Ya, Batalkan Janji'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        open={Boolean(cancelTarget)}
+        title={
+          cancelTarget ? `Batalkan Janji Temu #${cancelTarget.apt_id}?` : 'Batalkan Janji Temu?'
+        }
+        message={
+          cancelTarget
+            ? `Anda akan membatalkan konsultasi dengan ${cancelTarget.doctor_name} pada ${formatDateID(
+                cancelTarget.booking_date || cancelTarget.apt_date
+              )} pukul ${String(cancelTarget.start_time).slice(
+                0,
+                5
+              )} WITA. Tindakan ini tidak dapat diurungkan.`
+            : ''
+        }
+        confirmText="Ya, Batalkan Janji"
+        cancelText="Kembali"
+        loading={Boolean(cancellingId)}
+        onCancel={() => setCancelTarget(null)}
+        onConfirm={confirmCancelAppointment}
+      />
 
       {/* MODAL UBAH JADWAL (RESCHEDULE) */}
-      {rescheduleTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                  Ubah Jadwal Konsultasi #{rescheduleTarget.apt_id}
-                </span>
-                <h3 className="mt-0.5 text-lg font-bold text-slate-900">
-                  {rescheduleTarget.doctor_name}
-                </h3>
-                <p className="text-xs text-slate-500">{rescheduleTarget.poli_name}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRescheduleTarget(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      <Dialog
+        open={Boolean(rescheduleTarget)}
+        onOpenChange={(open) => {
+          if (!open && !rescheduling) setRescheduleTarget(null);
+        }}
+      >
+        <DialogContent className="max-w-lg sm:max-w-lg">
+          <DialogHeader>
+            <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+              Ubah Jadwal Konsultasi #{rescheduleTarget?.apt_id}
+            </span>
+            <DialogTitle>{rescheduleTarget?.doctor_name}</DialogTitle>
+            <DialogDescription>{rescheduleTarget?.poli_name}</DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleRescheduleSubmit} className="space-y-4">
+            {rescheduleError && (
+              <Alert
+                variant="destructive"
+                className="border-rose-200 bg-rose-50 text-rose-800"
               >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleRescheduleSubmit} className="mt-4 space-y-4">
-              {rescheduleError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                <AlertDescription className="text-rose-800">
                   {rescheduleError}
-                </div>
-              )}
+                </AlertDescription>
+              </Alert>
+            )}
 
-              <div>
-                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  1. Pilih Slot Praktik Baru
-                </label>
-                {rescheduleDoctor ? (
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    {rescheduleDoctor.schedules.map((sch) => {
-                      const isSel = String(rescheduleSchId) === String(sch.sch_id);
-                      return (
-                        <button
-                          key={sch.sch_id}
-                          type="button"
-                          onClick={() => setRescheduleSchId(String(sch.sch_id))}
-                          className={`rounded-xl border px-3 py-2.5 text-left transition ${
-                            isSel
-                              ? 'border-teal-600 bg-teal-600 text-white'
-                              : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-teal-400 hover:bg-white'
-                          }`}
-                        >
-                          <span className="block text-[11px] font-bold uppercase">
-                            {sch.day}
-                          </span>
-                          <span
-                            className={`mt-0.5 block text-xs font-semibold ${
-                              isSel ? 'text-teal-50' : 'text-slate-600'
-                            }`}
-                          >
-                            {String(sch.start_time).slice(0, 5)} WITA
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-500">Memuat slot jadwal dokter...</p>
-                )}
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  2. Pilih Tanggal Kunjungan Baru
-                </label>
-                <input
-                  type="date"
-                  required
-                  min={todayStr}
-                  value={rescheduleDate}
-                  onChange={(e) => setRescheduleDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-                />
-                {rescheduleSelectedSlot && (
-                  <p className="mt-1.5 text-xs text-slate-500">
-                    Pastikan jatuh pada hari{' '}
-                    <strong className="text-slate-800">
-                      {rescheduleSelectedSlot.day}
-                    </strong>
-                    .
-                    {rescheduleDate && (
-                      <span
-                        className={`ml-1 font-semibold ${
-                          isRescheduleDayMismatch ? 'text-rose-600' : 'text-teal-700'
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                1. Pilih Slot Praktik Baru
+              </Label>
+              {rescheduleDoctor ? (
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {rescheduleDoctor.schedules.map((sch) => {
+                    const isSel = String(rescheduleSchId) === String(sch.sch_id);
+                    return (
+                      <Button
+                        key={sch.sch_id}
+                        type="button"
+                        variant={isSel ? 'default' : 'outline'}
+                        onClick={() => setRescheduleSchId(String(sch.sch_id))}
+                        className={`h-auto justify-start whitespace-normal rounded-xl px-3 py-2.5 text-left ${
+                          isSel
+                            ? ''
+                            : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-teal-400 hover:bg-white'
                         }`}
                       >
-                        (Terpilih: Hari {rescheduleDayName})
-                      </span>
-                    )}
-                  </p>
-                )}
-              </div>
+                        <span className="block text-[11px] font-bold uppercase">
+                          {sch.day}
+                        </span>
+                        <span
+                          className={`mt-0.5 block text-xs font-semibold ${
+                            isSel ? 'text-teal-50' : 'text-slate-600'
+                          }`}
+                        >
+                          {String(sch.start_time).slice(0, 5)} WITA
+                        </span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">Memuat slot jadwal dokter...</p>
+              )}
+            </div>
 
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-                <button
-                  type="button"
-                  disabled={rescheduling}
-                  onClick={() => setRescheduleTarget(null)}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={rescheduling || Boolean(isRescheduleDayMismatch)}
-                  className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {rescheduling ? 'Menyimpan...' : 'Simpan Jadwal Baru'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="reschedule-date"
+                className="text-xs font-semibold uppercase tracking-wider text-slate-600"
+              >
+                2. Pilih Tanggal Kunjungan Baru
+              </Label>
+              <Input
+                id="reschedule-date"
+                type="date"
+                required
+                min={todayStr}
+                value={rescheduleDate}
+                onChange={(e) => setRescheduleDate(e.target.value)}
+                className="h-10 rounded-xl px-3.5 text-sm"
+              />
+              {rescheduleSelectedSlot && (
+                <p className="text-xs text-slate-500">
+                  Pastikan jatuh pada hari{' '}
+                  <strong className="text-slate-800">
+                    {rescheduleSelectedSlot.day}
+                  </strong>
+                  .
+                  {rescheduleDate && (
+                    <span
+                      className={`ml-1 font-semibold ${
+                        isRescheduleDayMismatch ? 'text-rose-600' : 'text-teal-700'
+                      }`}
+                    >
+                      (Terpilih: Hari {rescheduleDayName})
+                    </span>
+                  )}
+                </p>
+              )}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={rescheduling}
+                onClick={() => setRescheduleTarget(null)}
+                className="h-9 rounded-xl text-xs font-semibold"
+              >
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={rescheduling || Boolean(isRescheduleDayMismatch)}
+                className="h-9 rounded-xl px-4 text-xs font-semibold"
+              >
+                {rescheduling ? 'Menyimpan...' : 'Simpan Jadwal Baru'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

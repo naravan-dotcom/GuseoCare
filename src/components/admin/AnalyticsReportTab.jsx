@@ -1,6 +1,14 @@
 'use client';
 
 import { useMemo } from 'react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 export default function AnalyticsReportTab({
   appointments = [],
@@ -361,38 +369,57 @@ export default function AnalyticsReportTab({
           </p>
         ) : (
           <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                <tr>
-                  <th className="px-4 py-3">Nama Dokter</th>
-                  <th className="px-4 py-3">Poliklinik</th>
-                  <th className="px-4 py-3 text-center">Total Janji</th>
-                  <th className="px-4 py-3 text-center">Selesai</th>
-                  <th className="px-4 py-3 text-center">Aktif</th>
-                  <th className="px-4 py-3 text-center">Batal / Tolak</th>
-                  <th className="px-4 py-3">Tingkat Penyelesaian</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
+            <Table>
+              <TableHeader className="bg-slate-50">
+                <TableRow className="border-slate-200 hover:bg-transparent">
+                  <TableHead className="px-4 py-3 text-xs font-semibold uppercase text-slate-600">
+                    Nama Dokter
+                  </TableHead>
+                  <TableHead className="px-4 py-3 text-xs font-semibold uppercase text-slate-600">
+                    Poliklinik
+                  </TableHead>
+                  <TableHead className="px-4 py-3 text-center text-xs font-semibold uppercase text-slate-600">
+                    Total Janji
+                  </TableHead>
+                  <TableHead className="px-4 py-3 text-center text-xs font-semibold uppercase text-slate-600">
+                    Selesai
+                  </TableHead>
+                  <TableHead className="px-4 py-3 text-center text-xs font-semibold uppercase text-slate-600">
+                    Aktif
+                  </TableHead>
+                  <TableHead className="px-4 py-3 text-center text-xs font-semibold uppercase text-slate-600">
+                    Batal / Tolak
+                  </TableHead>
+                  <TableHead className="px-4 py-3 text-xs font-semibold uppercase text-slate-600">
+                    Tingkat Penyelesaian
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {doctorReport.map((doc) => (
-                  <tr key={doc.doctorName} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-semibold text-slate-900">
+                  <TableRow
+                    key={doc.doctorName}
+                    className="border-slate-200 hover:bg-slate-50/70"
+                  >
+                    <TableCell className="px-4 py-3 font-semibold text-slate-900">
                       {doc.doctorName}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{doc.poliName}</td>
-                    <td className="px-4 py-3 text-center font-bold text-slate-900">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-slate-600">
+                      {doc.poliName}
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-center font-bold text-slate-900">
                       {doc.total}
-                    </td>
-                    <td className="px-4 py-3 text-center font-semibold text-emerald-700">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-center font-semibold text-emerald-700">
                       {doc.done}
-                    </td>
-                    <td className="px-4 py-3 text-center font-medium text-amber-700">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-center font-medium text-amber-700">
                       {doc.active}
-                    </td>
-                    <td className="px-4 py-3 text-center font-medium text-rose-600">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-center font-medium text-rose-600">
                       {doc.cancelledOrRejected}
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
                         <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
                           <div
@@ -404,11 +431,11 @@ export default function AnalyticsReportTab({
                           {doc.completionRate}%
                         </span>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

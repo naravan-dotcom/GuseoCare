@@ -82,7 +82,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-4">
           {polis.map((poli) => (
             <div
               key={poli.poli_id}
