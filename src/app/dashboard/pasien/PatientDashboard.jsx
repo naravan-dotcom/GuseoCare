@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import StatusBadge from '@/components/StatusBadge';
@@ -26,6 +26,7 @@ export default function PatientDashboard({
   doctors,
   appointments,
   records,
+  initialTab,
 }) {
   const router = useRouter();
   const bookingSectionRef = useRef(null);
@@ -34,7 +35,20 @@ export default function PatientDashboard({
     router.refresh();
   }
 
-  const [activeTab, setActiveTab] = useState('booking');
+  function changeTab(tabId) {
+    setActiveTab(tabId);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tabId);
+      window.history.replaceState(null, '', url);
+    }
+  }
+
+  const [activeTab, setActiveTab] = useState(initialTab || 'booking');
+
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
   const [aptFilter, setAptFilter] = useState('all'); // 'all' | 'active' | 'history'
 
   // Form Booking State
@@ -58,7 +72,7 @@ export default function PatientDashboard({
   const [rescheduling, setRescheduling] = useState(false);
 
   function navigateToBookingForm() {
-    setActiveTab('booking');
+    changeTab('booking');
     setTimeout(() => {
       bookingSectionRef.current?.scrollIntoView({
         behavior: 'smooth',
@@ -157,7 +171,7 @@ export default function PatientDashboard({
       setComplaint('');
       refreshData();
       setAptFilter('active');
-      setActiveTab('appointments');
+      changeTab('appointments');
     } catch {
       setFeedback({
         type: 'error',
@@ -322,7 +336,7 @@ export default function PatientDashboard({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => changeTab(tab.id)}
                 className={`relative whitespace-nowrap py-4 text-sm font-semibold transition-colors ${
                   isActive
                     ? 'text-teal-600'

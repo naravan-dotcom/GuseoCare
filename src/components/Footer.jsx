@@ -4,10 +4,10 @@ export default function Footer() {
   return (
     <footer id="kontak" className="bg-slate-900 text-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {/* Kolom 1: Logo & Alamat */}
           <div className="space-y-4">
-            <Link href="/#beranda" className="inline-flex items-center gap-3">
+            <Link href="/" className="inline-flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 p-1.5 shadow-sm">
                 <img
                   src="/guseocare-logo.png"
@@ -32,47 +32,6 @@ export default function Footer() {
               <br />
               Sulawesi Selatan 90245
             </p>
-          </div>
-
-          {/* Kolom 2: Navigasi (Sama dengan Navbar) */}
-          <div>
-            <h3 className="text-base font-bold tracking-tight text-white">
-              Navigasi
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-white">
-              <li>
-                <Link
-                  href="/#beranda"
-                  className="transition hover:text-white hover:underline"
-                >
-                  Beranda
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#layanan"
-                  className="transition hover:text-white hover:underline"
-                >
-                  Layanan Poli
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#dokter"
-                  className="transition hover:text-white hover:underline"
-                >
-                  Direktori Dokter
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/login"
-                  className="transition hover:text-white hover:underline"
-                >
-                  Portal Pasien / Masuk
-                </Link>
-              </li>
-            </ul>
           </div>
 
           {/* Kolom 3: Hubungi Kami (Contact Person) */}

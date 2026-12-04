@@ -1,5 +1,6 @@
 import { requirePageUser } from '@/lib/session';
 import { ROLES } from '@/lib/roles';
+import { resolveDashboardTab } from '@/lib/dashboardTabs';
 import { listAppointments } from '@/lib/services/appointments';
 import { listMedicines } from '@/lib/services/medicines';
 import { listPolis } from '@/lib/services/polis';
@@ -9,8 +10,9 @@ import AdminDashboard from './AdminDashboard';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({ searchParams }) {
   const user = await requirePageUser(ROLES.ADMIN);
+  const { tab } = (await searchParams) || {};
 
   const [prescriptions, medicines, appointments, users, polis] =
     await Promise.all([
@@ -29,6 +31,7 @@ export default async function AdminDashboardPage() {
       appointments={appointments}
       users={users}
       polis={polis}
+      initialTab={resolveDashboardTab(ROLES.ADMIN, tab, 'prescriptions')}
     />
   );
 }

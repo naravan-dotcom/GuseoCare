@@ -100,7 +100,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Doctors Directory Section dengan Tombol Filter Poli */}
+      {/* Doctors Highlight Section: 6 dokter teratas + tombol lihat semua */}
       <section id="dokter" className="scroll-mt-20 border-t border-slate-200 bg-white py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <DoctorDirectory
@@ -108,6 +108,9 @@ export default async function HomePage() {
             polis={polis}
             isLoggedIn={Boolean(user)}
             userRole={user?.role}
+            showFilters={false}
+            limit={6}
+            showSeeAll
           />
         </div>
       </section>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import StatusBadge from '@/components/StatusBadge';
@@ -21,6 +21,7 @@ export default function DoctorDashboard({
   records,
   medicines,
   schedules,
+  initialTab,
 }) {
   const router = useRouter();
 
@@ -28,7 +29,20 @@ export default function DoctorDashboard({
     router.refresh();
   }
 
-  const [activeTab, setActiveTab] = useState('queue'); // 'queue' | 'records' | 'schedules'
+  function changeTab(tabId) {
+    setActiveTab(tabId);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tabId);
+      window.history.replaceState(null, '', url);
+    }
+  }
+
+  const [activeTab, setActiveTab] = useState(initialTab || 'queue'); // 'queue' | 'records' | 'schedules'
+
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'pending' | 'approved' | 'history'
   const [actionLoadingId, setActionLoadingId] = useState(null);
 
@@ -252,7 +266,7 @@ export default function DoctorDashboard({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => changeTab(tab.id)}
                 className={`relative whitespace-nowrap py-4 text-sm font-semibold transition-colors ${
                   isActive
                     ? 'text-teal-600'

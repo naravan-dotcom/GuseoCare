@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import StatusBadge from '@/components/StatusBadge';
@@ -25,6 +25,7 @@ export default function AdminDashboard({
   appointments,
   users,
   polis,
+  initialTab,
 }) {
   const router = useRouter();
 
@@ -32,7 +33,20 @@ export default function AdminDashboard({
     router.refresh();
   }
 
-  const [activeTab, setActiveTab] = useState('prescriptions');
+  function changeTab(tabId) {
+    setActiveTab(tabId);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tabId);
+      window.history.replaceState(null, '', url);
+    }
+  }
+
+  const [activeTab, setActiveTab] = useState(initialTab || 'prescriptions');
+
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
 
   // Filter states
   const [prsFilter, setPrsFilter] = useState('all');
@@ -404,7 +418,7 @@ export default function AdminDashboard({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => changeTab(tab.id)}
                 className={`relative whitespace-nowrap py-4 text-sm font-semibold transition-colors ${
                   isActive
                     ? 'text-teal-600'

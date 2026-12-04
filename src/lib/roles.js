@@ -6,6 +6,16 @@ export const ROLES = Object.freeze({
 
 export const ROLE_VALUES = Object.freeze(Object.values(ROLES));
 
+export const ROLE_LABELS = Object.freeze({
+  [ROLES.ADMIN]: 'Administrator',
+  [ROLES.DOKTER]: 'Dokter',
+  [ROLES.PASIEN]: 'Pasien',
+});
+
+export function roleLabelFor(role) {
+  return ROLE_LABELS[role] || role || 'Pengguna';
+}
+
 export const ROLE_DASHBOARD = Object.freeze({
   [ROLES.ADMIN]: '/dashboard/admin',
   [ROLES.DOKTER]: '/dashboard/dokter',

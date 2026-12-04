@@ -2,66 +2,66 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { signOut } from 'next-auth/react';
-import { dashboardPathFor } from '@/lib/roles';
+import { dashboardPathFor, roleLabelFor } from '@/lib/roles';
+import { dashboardTabsFor } from '@/lib/dashboardTabs';
 
 const NAV_ITEMS = [
-  { id: 'beranda', label: 'Beranda', href: '/#beranda' },
-  { id: 'layanan', label: 'Layanan Poli', href: '/#layanan' },
-  { id: 'dokter', label: 'Direktori Dokter', href: '/#dokter' },
-  { id: 'kontak', label: 'Hubungi Kami', href: '/#kontak' },
+  { id: 'beranda', label: 'Beranda', href: '/' },
+  { id: 'dokter', label: 'Dokter', href: '/daftardokter' },
 ];
+
+function getInitials(name = '') {
+  const cleaned = String(name).trim();
+  if (!cleaned) return 'U';
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
 
 export default function Navbar({ user }) {
   const pathname = usePathname();
   const [loading, setLoading] = useState(false);
-  const [activeSection, setActiveSection] = useState('beranda');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
 
+  const dashboardHref = dashboardPathFor(user?.role, '/dashboard/pasien');
+  const dashboardMenus = user ? dashboardTabsFor(user.role) : [];
   const isOnDashboard = pathname?.startsWith('/dashboard');
   const isOnProfile = pathname === '/profile';
 
-  const dashboardHref = dashboardPathFor(user?.role, '/dashboard/pasien');
+  const navItems = user
+    ? [...NAV_ITEMS, { id: 'dashboard', label: 'Dashboard', href: dashboardHref }]
+    : NAV_ITEMS;
 
-  // Deteksi section aktif otomatis saat halaman di-scroll
   useEffect(() => {
-    if (pathname !== '/') {
-      setActiveSection('');
-      return;
+    function handleClickOutside(event) {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
     }
 
-    function handleScroll() {
-      const isAtBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 40;
-
-      if (isAtBottom) {
-        setActiveSection('kontak');
-        return;
-      }
-
-      const scrollPosition = window.scrollY + 180;
-      let current = 'beranda';
-
-      for (const item of NAV_ITEMS) {
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollPosition) {
-          current = item.id;
-        }
-      }
-
-      setActiveSection(current);
+    function handleEscape(event) {
+      if (event.key === 'Escape') setMenuOpen(false);
     }
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
   }, [pathname]);
 
   async function handleLogout() {
     setLoading(true);
     try {
-      await signOut({ callbackUrl: '/login' });
+      await signOut({ callbackUrl: '/' });
     } finally {
       setLoading(false);
     }
@@ -70,11 +70,7 @@ export default function Navbar({ user }) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link
-          href="/#beranda"
-          onClick={() => setActiveSection('beranda')}
-          className="flex items-center gap-3"
-        >
+        <Link href="/" className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center overflow-hidden">
             <img
               src="/guseocare-logo.png"
@@ -97,14 +93,16 @@ export default function Navbar({ user }) {
 
         {/* Menu Navigasi dengan Indikator Aktif & Garis Bawah */}
         <nav className="hidden items-center gap-8 text-sm md:flex">
-          {NAV_ITEMS.map((item) => {
-            const isActive = pathname === '/' && activeSection === item.id;
+          {navItems.map((item) => {
+            const isActive =
+              item.href === '/'
+                ? pathname === '/'
+                : pathname?.startsWith(item.href);
 
             return (
               <Link
                 key={item.id}
                 href={item.href}
-                onClick={() => setActiveSection(item.id)}
                 className={`relative py-2 font-semibold transition-colors ${
                   isActive
                     ? 'text-teal-600'
@@ -124,45 +122,93 @@ export default function Navbar({ user }) {
 
         <div className="flex items-center gap-2.5">
           {user ? (
-            <>
-              {isOnDashboard ? (
-                <span className="hidden items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-sm font-semibold text-teal-900 sm:inline-flex">
-                  <span className="h-2 w-2 rounded-full bg-teal-600" />
-                  <span>
-                    {user.name}{' '}
-                    <span className="font-medium capitalize text-teal-700">
-                      ({user.role})
-                    </span>
-                  </span>
-                </span>
-              ) : (
-                <Link
-                  href={dashboardHref}
-                  className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700"
-                >
-                  Dashboard ({user.role})
-                </Link>
-              )}
-
-              <Link
-                href="/profile"
-                className={`rounded-lg border px-3.5 py-2 text-sm font-semibold transition ${
-                  isOnProfile
-                    ? 'border-teal-600 bg-teal-50 text-teal-700'
-                    : 'border-slate-300 bg-white text-slate-700 hover:border-teal-600 hover:text-teal-700'
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className={`flex items-center gap-2 rounded-full border px-1.5 py-1.5 pr-3 text-sm font-semibold transition ${
+                  menuOpen || isOnProfile
+                    ? 'border-teal-600 bg-teal-50 text-teal-800'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-700'
                 }`}
               >
-                Profil
-              </Link>
-
-              <button
-                onClick={handleLogout}
-                disabled={loading}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
-              >
-                {loading ? '...' : 'Keluar'}
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-teal-600 text-xs font-bold text-white">
+                  {getInitials(user.name)}
+                </span>
+                <span className="hidden max-w-[140px] truncate sm:block">
+                  {user.name}
+                </span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  className={`h-4 w-4 transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                    clipRule="evenodd"
+                  />
+                </svg>
               </button>
-            </>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg"
+                >
+                  <div className="border-b border-slate-100 bg-slate-50 px-4 py-3">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {user.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {roleLabelFor(user.role)}
+                    </p>
+                  </div>
+
+                  <div className="py-1">
+                    <p className="px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Menu Dashboard
+                    </p>
+                    {dashboardMenus.map((item) => (
+                      <Link
+                        key={item.id}
+                        role="menuitem"
+                        href={`${dashboardHref}?tab=${item.id}`}
+                        className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-teal-50 hover:text-teal-700"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="border-t border-slate-100 py-1">
+                    <Link
+                      role="menuitem"
+                      href="/profile"
+                      className={`block px-4 py-2 text-sm transition hover:bg-teal-50 hover:text-teal-700 ${
+                        isOnProfile
+                          ? 'bg-teal-50 font-semibold text-teal-700'
+                          : 'text-slate-700'
+                      }`}
+                    >
+                      Profil Saya
+                    </Link>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      disabled={loading}
+                      className="block w-full px-4 py-2 text-left text-sm text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                    >
+                      {loading ? 'Keluar...' : 'Keluar'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <Link
