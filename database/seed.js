@@ -26,17 +26,17 @@ async function seed() {
     // 2. Insert Admin
     await pool.query(
       `INSERT INTO users (name, email, password, role)
-       VALUES ('Admin GuseoCare', 'admin@guseocare.id', $1, 'admin')
+       VALUES ('Agus Ketapel', 'agus@guseocare.id', $1, 'admin')
        ON CONFLICT (email) DO NOTHING;`,
       [adminPassword]
     );
 
     // 3. Insert 4 Pasien
     const patients = [
-      { name: 'Ha Mi-ju', email: 'ha.miju@guseocare.id' },
-      { name: 'Seo Byeong-gyu', email: 'seo.byeonggyu@guseocare.id' },
-      { name: 'Lee Ju-hui', email: 'lee.juhui@guseocare.id' },
-      { name: 'Park Gwang-cheol', email: 'park.gwangcheol@guseocare.id' },
+      { name: 'Cecep Gorbachev', email: 'cecep@guseocare.id' },
+      { name: 'Ucok Gondrong', email: 'ucok@guseocare.id' },
+      { name: 'Rina Gagal Move On', email: 'rina@guseocare.id' },
+      { name: 'Jaka Sembung', email: 'jaka@guseocare.id' },
     ];
 
     for (const p of patients) {
@@ -51,68 +51,68 @@ async function seed() {
     // 4. Insert 11 Dokter RS Pendidikan Universitas Guseo (menggunakan "dr.")
     const doctors = [
       {
-        name: 'dr. Gye Su-jeong, Sp.B, Sp.BTKV',
-        email: 'gye.sujeong@guseocare.id',
+        name: 'dr. Bambang Karbu, Sp.B, Sp.BTKV',
+        email: 'bambang@guseocare.id',
         poli: 'Poli Bedah Umum',
         bio: 'Dokter Bedah Lepas (Freelance), Spesialis Bedah Umum & Toraks Kardiovaskular.',
       },
       {
-        name: 'Prof. dr. Do Yun-sik, Sp.B',
-        email: 'do.yunsik@guseocare.id',
+        name: 'Prof. dr. Ucup Surucup, Sp.B',
+        email: 'ucup@guseocare.id',
         poli: 'Poli Bedah Umum',
         bio: 'Profesor & Dokter Spesialis Bedah Umum Universitas Guseo.',
       },
       {
-        name: 'Prof. dr. Hwang Min-gu, Sp.BS',
-        email: 'hwang.mingu@guseocare.id',
+        name: 'Prof. dr. Odeng Mbolang, Sp.BS',
+        email: 'odeng@guseocare.id',
         poli: 'Poli Bedah Umum',
         bio: 'Profesor & Dokter Spesialis Bedah Saraf dan Bedah Umum.',
       },
       {
-        name: 'dr. Kim Seung-hyo, Sp.B',
-        email: 'kim.seunghyo@guseocare.id',
+        name: 'dr. Asep Knalpot, Sp.B',
+        email: 'asep@guseocare.id',
         poli: 'Poli Bedah Umum',
         bio: 'Dokter Bedah Senior & Pendiri Korps Medis White Wings.',
       },
       {
-        name: 'Prof. dr. Jo Won-jin, Sp.PD',
-        email: 'jo.wonjin@guseocare.id',
+        name: 'Prof. dr. Mamang Racing, Sp.PD',
+        email: 'mamang@guseocare.id',
         poli: 'Poli Penyakit Dalam',
         bio: 'Profesor & Dokter Spesialis Penyakit Dalam dan Terapi Intensif.',
       },
       {
-        name: 'Prof. dr. Bae Heung-gon, Sp.PD',
-        email: 'bae.heunggon@guseocare.id',
+        name: 'Prof. dr. Dedi Rumah, Sp.PD',
+        email: 'dedi@guseocare.id',
         poli: 'Poli Penyakit Dalam',
         bio: 'Profesor & Dokter Spesialis Penyakit Dalam Konsultan.',
       },
       {
-        name: 'dr. Ma Seong-gyu, Sp.PD',
-        email: 'ma.seonggyu@guseocare.id',
+        name: 'dr. Jajang Ngawi, Sp.PD',
+        email: 'jajang@guseocare.id',
         poli: 'Poli Penyakit Dalam',
         bio: 'Dokter Spesialis Penyakit Dalam & Gangguan Metabolik.',
       },
       {
-        name: 'dr. Na Dae-il, Sp.PD',
-        email: 'na.daeil@guseocare.id',
+        name: 'dr. Siti Jomblo, Sp.PD',
+        email: 'siti@guseocare.id',
         poli: 'Poli Penyakit Dalam',
         bio: 'Dokter Spesialis Penyakit Dalam RS Universitas Guseo.',
       },
       {
-        name: 'dr. Bu Seung-kwon',
-        email: 'bu.seungkwon@guseocare.id',
+        name: 'dr. Budi Petir',
+        email: 'budi@guseocare.id',
         poli: 'Poli Umum',
         bio: 'Direktur Rumah Sakit Universitas Guseo (Cabang Seonam) & Dokter Konsultan.',
       },
       {
-        name: 'Prof. dr. Kim Seong-jin',
-        email: 'kim.seongjin@guseocare.id',
+        name: 'Prof. dr. Joko Sandi',
+        email: 'joko@guseocare.id',
         poli: 'Poli Umum',
         bio: 'Profesor & Kepala Departemen Layanan Umum dan Emergensi.',
       },
       {
-        name: 'dr. Park Tae-gyeong',
-        email: 'park.taegyeong@guseocare.id',
+        name: 'dr. Ujang Kopling',
+        email: 'ujang@guseocare.id',
         poli: 'Poli Umum',
         bio: 'Dokter Residen & Pemeriksaan Kesehatan Umum.',
       },

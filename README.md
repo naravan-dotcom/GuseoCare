@@ -14,7 +14,7 @@ Aplikasi ini mengintegrasikan alur pelayanan rumah sakit secara menyeluruh mulai
 
 ### 2. Autentikasi, Otorisasi (RBAC), & Manajemen Profil
 
-* **Role-Based Access Control (RBAC)** melalui **NextAuth (Credentials + JWT)** dan `middleware.js` untuk 3 peran: **Admin**, **Dokter**, dan **Pasien**.
+* **Role-Based Access Control (RBAC)** melalui **NextAuth (Credentials + JWT)** dan `proxy.js` untuk 3 peran: **Admin**, **Dokter**, dan **Pasien**.
 * Registrasi mandiri untuk pasien baru serta proteksi rute dashboard sesuai peran.
 * **Halaman Manajemen Profil (`/profile`)**: setiap pengguna dapat memperbarui nama lengkap, email, bio spesialisasi (khusus dokter), serta mengubah kata sandi secara mandiri.
 
@@ -52,7 +52,7 @@ Aplikasi ini mengintegrasikan alur pelayanan rumah sakit secara menyeluruh mulai
 * **Framework:** Next.js (App Router) & React
 * **Styling:** Tailwind CSS
 * **Database:** PostgreSQL (`pg`)
-* **Keamanan & Autentikasi:** NextAuth v5 (Credentials + JWT), `bcryptjs`, Next.js Middleware
+* **Keamanan & Autentikasi:** NextAuth v5 (Credentials + JWT), `bcryptjs`, Next.js Proxy
 * **Arsitektur Data:** Server Components + Server Actions, dengan *service layer* untuk query & logika bisnis
 * **Ekspor Dokumen:** Native Browser Print-to-PDF Template (`src/lib/printMedicalRecord.js`)
 
@@ -134,7 +134,7 @@ GuseoCare/
 │   │
 │   ├── auth.config.js                      # Konfigurasi NextAuth edge-safe (JWT callbacks)
 │   ├── auth.js                             # NextAuth Credentials provider + verifikasi bcrypt
-│   └── middleware.js                       # Proteksi rute otomatis & redirect berbasis peran
+│   └── proxy.js                       # Proteksi rute otomatis & redirect berbasis peran
 │
 ├── .env.example                            # Template variabel lingkungan (disalin ke .env.local)
 ├── .gitignore                              # Daftar file/folder yang tidak dilacak Git (.env.local, dll.)
