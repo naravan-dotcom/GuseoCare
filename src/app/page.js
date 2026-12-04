@@ -38,7 +38,7 @@ export default async function HomePage() {
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="inline-block rounded-md border border-slate-400 bg-slate-950 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-white">
+            <p className="inline-block rounded-md border border-slate-400 bg-slate-700 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-white">
               Rumah Sakit Pendidikan Universitas Guseo
             </p>
             <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
@@ -61,8 +61,8 @@ export default async function HomePage() {
                 Buat Janji Temu Sekarang
               </Link>
               <a
-                href="#dokter"
-                className="rounded-xl border border-slate-400 bg-slate-950 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white hover:bg-slate-800"
+                href="/daftardokter"
+                className="rounded-xl border border-slate-400 bg-slate-750 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white hover:bg-slate-800"
               >
                 Lihat Jadwal Dokter
               </a>
