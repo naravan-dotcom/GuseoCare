@@ -17,7 +17,7 @@ export function printMedicalRecordPDF(record, fallback = {}) {
   const doctorName = record.doctor_name || fallback.doctorName || '-';
   const poliName = record.poli_name || fallback.poliName || '-';
   const visitDate = formatDateID(
-    record.booking_date || record.apt_date || record.created_at
+    record.booking_date || record.created_at
   );
   const printDate = formatDateID(new Date());
   const items = Array.isArray(record.prescription_items)

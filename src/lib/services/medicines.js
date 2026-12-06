@@ -5,6 +5,8 @@ import { listMedicines } from '@/lib/repositories/medicines';
 
 export { listMedicines };
 
+const MEDICINE_RETURNING = 'med_id, name, "desc", type, stock';
+
 export async function createMedicine(input) {
   const { name, desc, description, type, stock } = input;
   const medicineDesc = (description ?? desc)?.trim() || null;
@@ -24,7 +26,7 @@ export async function createMedicine(input) {
   const result = await pool.query(
     `INSERT INTO medicines (name, "desc", type, stock)
      VALUES ($1, $2, $3, $4)
-     RETURNING *`,
+     RETURNING ${MEDICINE_RETURNING}`,
     [name.trim(), medicineDesc, type, numericStock]
   );
 
@@ -35,37 +37,75 @@ export async function createMedicine(input) {
 }
 
 export async function updateMedicine(medId, input) {
-  const { name, desc, description, type, stock } = input;
-  const medicineDesc = (description ?? desc)?.trim() || null;
-  const numericStock = stock === undefined ? null : Number(stock);
+  const { name, desc, description, type, stock } = input || {};
 
-  if (name !== undefined && !name?.trim()) {
+  const hasName = name !== undefined;
+  const hasType = type !== undefined;
+  const hasStock = stock !== undefined;
+  const hasDesc = description !== undefined || desc !== undefined;
+
+  if (hasName && !name?.trim()) {
     throw new ApiError('Nama obat tidak boleh kosong.', 400);
   }
 
-  if (type !== undefined && !MEDICINE_TYPES.includes(type)) {
+  if (hasType && !MEDICINE_TYPES.includes(type)) {
     throw new ApiError(
       `Tipe obat harus salah satu dari: ${MEDICINE_TYPES.join('/')}.`,
       400
     );
   }
 
-  if (
-    numericStock !== null &&
-    (!Number.isInteger(numericStock) || numericStock < 0)
-  ) {
-    throw new ApiError('Stok obat harus berupa angka bulat minimal 0.', 400);
+  let numericStock = null;
+  if (hasStock) {
+    numericStock = stock === null ? NaN : Number(stock);
+    if (!Number.isInteger(numericStock) || numericStock < 0) {
+      throw new ApiError('Stok obat harus berupa angka bulat minimal 0.', 400);
+    }
   }
 
+  const medicineDesc = hasDesc
+    ? String((description ?? desc) ?? '').trim() || null
+    : null;
+
+  const updates = [];
+  const values = [];
+  let param = 1;
+
+  if (hasName) {
+    updates.push(`name = $${param++}`);
+    values.push(name.trim());
+  }
+  if (hasDesc) {
+    updates.push(`"desc" = $${param++}`);
+    values.push(medicineDesc);
+  }
+  if (hasType) {
+    updates.push(`type = $${param++}`);
+    values.push(type);
+  }
+  if (hasStock) {
+    updates.push(`stock = $${param++}`);
+    values.push(numericStock);
+  }
+
+  if (updates.length === 0) {
+    const current = await pool.query(
+      `SELECT ${MEDICINE_RETURNING} FROM medicines WHERE med_id = $1`,
+      [medId]
+    );
+    if (current.rows.length === 0) {
+      throw new ApiError('Obat tidak ditemukan.', 404);
+    }
+    return { message: 'Data obat berhasil diperbarui.', medicine: current.rows[0] };
+  }
+
+  values.push(medId);
   const result = await pool.query(
     `UPDATE medicines
-     SET name = COALESCE($1, name),
-         "desc" = COALESCE($2, "desc"),
-         type = COALESCE($3, type),
-         stock = COALESCE($4, stock)
-     WHERE med_id = $5
-     RETURNING *`,
-    [name?.trim() || null, medicineDesc, type || null, numericStock, medId]
+     SET ${updates.join(', ')}
+     WHERE med_id = $${param}
+     RETURNING ${MEDICINE_RETURNING}`,
+    values
   );
 
   if (result.rows.length === 0) {

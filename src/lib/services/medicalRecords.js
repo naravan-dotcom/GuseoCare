@@ -1,8 +1,12 @@
-import pool from '@/lib/db';
+﻿import pool from '@/lib/db';
 import { ApiError } from '@/lib/api/response';
 import { APPOINTMENT_STATUS, PRESCRIPTION_STATUS } from '@/lib/constants';
 import { withTransaction } from '@/lib/db/transaction';
 import { getUserScope } from '@/lib/repositories/appointments';
+
+const MEDICAL_RECORD_RETURNING =
+  'mr_id, apt_id, diagnosis, action, notes, created_at';
+const PRESCRIPTION_RETURNING = 'prs_id, mr_id, status, created_at';
 
 export async function listMedicalRecords(user) {
   const { whereClause, values } = getUserScope(user);
@@ -111,7 +115,7 @@ export async function createMedicalRecord(user, input) {
     const mrRes = await client.query(
       `INSERT INTO medical_records (apt_id, diagnosis, action, notes)
        VALUES ($1, $2, $3, $4)
-       RETURNING *`,
+       RETURNING ${MEDICAL_RECORD_RETURNING}`,
       [apt_id, diagnosis.trim(), action.trim(), notes?.trim() || null]
     );
     const medicalRecord = mrRes.rows[0];
@@ -121,7 +125,7 @@ export async function createMedicalRecord(user, input) {
       const prsRes = await client.query(
         `INSERT INTO prescriptions (mr_id, status)
          VALUES ($1, $2)
-         RETURNING *`,
+         RETURNING ${PRESCRIPTION_RETURNING}`,
         [medicalRecord.mr_id, PRESCRIPTION_STATUS.WAITING]
       );
       prescription = prsRes.rows[0];

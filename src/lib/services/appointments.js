@@ -1,4 +1,4 @@
-import pool from '@/lib/db';
+﻿import pool from '@/lib/db';
 import { ApiError } from '@/lib/api/response';
 import { APPOINTMENT_STATUS } from '@/lib/constants';
 import { canTransitionAppointment } from '@/lib/domain/appointments';
@@ -6,6 +6,9 @@ import { dateMatchesSchedule } from '@/lib/domain/schedules';
 import { lockDoctorSchedule, withTransaction } from '@/lib/db/transaction';
 import { getUserScope } from '@/lib/repositories/appointments';
 import { ROLES } from '@/lib/roles';
+
+const APPOINTMENT_COLUMNS =
+  'apt_id, patient_id, doctor_id, sch_id, booking_date, complaint, status, rejection_reason, created_at';
 
 export async function listAppointments(user) {
   const { whereClause, values } = getUserScope(user);
@@ -24,11 +27,9 @@ export async function listAppointments(user) {
        s.start_time,
        s.duration,
        a.booking_date,
-       a.booking_date AS apt_date,
        a.complaint,
        a.status,
        a.rejection_reason,
-       a.rejection_reason AS reject_reason,
        a.created_at
      FROM appointments a
      JOIN users p_user ON a.patient_id = p_user.user_id
@@ -45,12 +46,10 @@ export async function listAppointments(user) {
 }
 
 export async function createAppointment(user, body) {
-  const doctorId = body.doctor_id ?? body.doctorId;
-  const scheduleId =
-    body.sch_id ?? body.schedule_id ?? body.scheduleId ?? body.schId;
-  const bookingDate =
-    body.booking_date ?? body.apt_date ?? body.bookingDate ?? body.date;
-  const complaint = (body.complaint ?? body.symptoms ?? '').trim();
+  const doctorId = body.doctor_id;
+  const scheduleId = body.sch_id;
+  const bookingDate = body.booking_date;
+  const complaint = (body.complaint ?? '').trim();
 
   if (!doctorId || !scheduleId || !bookingDate || !complaint) {
     throw new ApiError(
@@ -102,7 +101,7 @@ export async function createAppointment(user, body) {
     const insertRes = await client.query(
       `INSERT INTO appointments (patient_id, doctor_id, sch_id, booking_date, complaint, status)
        VALUES ($1, $2, $3, $4, $5, 'pending')
-       RETURNING *`,
+       RETURNING ${APPOINTMENT_COLUMNS}`,
       [user.user_id, doctorId, scheduleId, bookingDate, complaint]
     );
 
@@ -133,8 +132,8 @@ export async function updateAppointment(user, aptId, body) {
     throw new ApiError('Janji temu tidak ditemukan.', 404);
   }
 
-  const newScheduleId = body.sch_id ?? body.schedule_id;
-  const newBookingDate = body.booking_date ?? body.apt_date;
+  const newScheduleId = body.sch_id;
+  const newBookingDate = body.booking_date;
 
   if (!body.status && (newScheduleId || newBookingDate)) {
     if (
@@ -199,7 +198,7 @@ export async function updateAppointment(user, aptId, body) {
         `UPDATE appointments
          SET sch_id = $1, booking_date = $2
          WHERE apt_id = $3
-         RETURNING *`,
+         RETURNING ${APPOINTMENT_COLUMNS}`,
         [targetScheduleId, targetDate, aptId]
       );
 
@@ -213,11 +212,7 @@ export async function updateAppointment(user, aptId, body) {
   }
 
   const status = body.status;
-  const rejectionReason = (
-    body.rejection_reason ??
-    body.reject_reason ??
-    ''
-  ).trim();
+  const rejectionReason = (body.rejection_reason ?? '').trim();
 
   if (!Object.values(APPOINTMENT_STATUS).includes(status)) {
     throw new ApiError(
@@ -265,7 +260,7 @@ export async function updateAppointment(user, aptId, body) {
      SET status = $1,
          rejection_reason = $2
      WHERE apt_id = $3
-     RETURNING *`,
+     RETURNING ${APPOINTMENT_COLUMNS}`,
     [
       status,
       status === APPOINTMENT_STATUS.REJECTED ? rejectionReason : null,

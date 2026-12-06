@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { mapDbErrorToMessage } from '@/lib/errors/pg';
 
 export class ApiError extends Error {
   constructor(message, status = 500) {
@@ -17,22 +18,16 @@ export function handleApiError(error) {
     return jsonError(error.message, error.status);
   }
 
-  if (error?.code === '23505') {
-    return jsonError('Data yang sama sudah ada. Gunakan nilai lain.', 409);
+  const dbMessage = mapDbErrorToMessage(error);
+  if (dbMessage) {
+    return jsonError(dbMessage, error?.code === '23505' ? 409 : 400);
   }
 
-  if (error?.code === '23001' || error?.code === '23503') {
-    return jsonError('Data tidak dapat diproses karena masih terhubung dengan data lain.', 400);
+  if (process.env.NODE_ENV !== 'production') {
+    console.error(error);
   }
 
-  if (error?.code === '23514') {
-    return jsonError('Nilai data tidak memenuhi aturan yang berlaku.', 400);
-  }
-
-  return jsonError(
-    error?.message || 'Terjadi kesalahan pada server.',
-    error?.status || 500
-  );
+  return jsonError('Terjadi kesalahan pada server.', 500);
 }
 
 export function apiRoute(handler) {
@@ -45,8 +40,3 @@ export function apiRoute(handler) {
   };
 }
 
-export function assertRequiredFields(values, message) {
-  if (Object.values(values).some((value) => !value)) {
-    throw new ApiError(message, 400);
-  }
-}

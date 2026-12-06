@@ -66,6 +66,20 @@ export function formatTime(timeInput) {
   return timeInput ? String(timeInput).slice(0, 5) : '';
 }
 
+export function getInitials(name, { stripTitle = false } = {}) {
+  let cleaned = String(name ?? '').trim();
+
+  if (stripTitle) {
+    cleaned = cleaned.replace(/^(dr\.?|drg\.?|prof\.?)\s+/i, '').split(',')[0].trim();
+  }
+
+  if (!cleaned) return stripTitle ? 'DR' : 'U';
+
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
 export function formatEndTime(startTime, duration = 30) {
   if (!startTime) return '';
 

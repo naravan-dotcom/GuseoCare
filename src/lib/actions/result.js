@@ -1,23 +1,21 @@
 import { ApiError } from '@/lib/api/response';
+import { mapDbErrorToMessage } from '@/lib/errors/pg';
 
 export function getActionErrorMessage(error) {
   if (error instanceof ApiError) {
     return error.message;
   }
 
-  if (error?.code === '23505') {
-    return 'Data yang sama sudah ada. Gunakan nilai lain.';
+  const dbMessage = mapDbErrorToMessage(error);
+  if (dbMessage) {
+    return dbMessage;
   }
 
-  if (error?.code === '23001' || error?.code === '23503') {
-    return 'Data tidak dapat diproses karena masih terhubung dengan data lain.';
+  if (process.env.NODE_ENV !== 'production') {
+    console.error(error);
   }
 
-  if (error?.code === '23514') {
-    return 'Nilai data tidak memenuhi aturan yang berlaku.';
-  }
-
-  return error?.message || 'Terjadi kesalahan pada server.';
+  return 'Terjadi kesalahan pada server.';
 }
 
 export async function runAction(callback) {

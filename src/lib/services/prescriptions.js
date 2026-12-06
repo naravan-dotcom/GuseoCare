@@ -4,6 +4,8 @@ import { PRESCRIPTION_STATUS } from '@/lib/constants';
 import { withTransaction } from '@/lib/db/transaction';
 import { getUserScope } from '@/lib/repositories/appointments';
 
+const PRESCRIPTION_COLUMNS = 'prs_id, mr_id, status, created_at';
+
 export async function listPrescriptions(user) {
   const { whereClause, values } = getUserScope(user);
 
@@ -56,7 +58,7 @@ export async function updatePrescriptionStatus(prsId, status) {
 
   const prescription = await withTransaction(async (client) => {
     const prsRes = await client.query(
-      'SELECT * FROM prescriptions WHERE prs_id = $1 FOR UPDATE',
+      `SELECT ${PRESCRIPTION_COLUMNS} FROM prescriptions WHERE prs_id = $1 FOR UPDATE`,
       [prsId]
     );
     const current = prsRes.rows[0];
@@ -110,7 +112,7 @@ export async function updatePrescriptionStatus(prsId, status) {
     }
 
     const updateRes = await client.query(
-      'UPDATE prescriptions SET status = $1 WHERE prs_id = $2 RETURNING *',
+      `UPDATE prescriptions SET status = $1 WHERE prs_id = $2 RETURNING ${PRESCRIPTION_COLUMNS}`,
       [status, prsId]
     );
 

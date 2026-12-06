@@ -19,14 +19,8 @@ export const ALLOWED_APPOINTMENT_TRANSITIONS = Object.freeze({
   [APPOINTMENT_STATUS.DONE]: [],
 });
 
-export function appointmentDate(appointment) {
-  return (
-    appointment?.booking_date ??
-    appointment?.apt_date ??
-    appointment?.bookingDate ??
-    appointment?.date ??
-    null
-  );
+function appointmentDate(appointment) {
+  return appointment?.booking_date ?? null;
 }
 
 export function isActiveAppointment(appointment) {

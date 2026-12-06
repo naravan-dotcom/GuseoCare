@@ -26,20 +26,28 @@ export async function createPoli(input) {
 }
 
 export async function updatePoli(poliId, input) {
-  const { name, description, desc } = input;
-  const poliDesc = (description ?? desc)?.trim() || null;
+  const { name, description, desc } = input || {};
 
   if (!name?.trim()) {
     throw new ApiError('Nama poliklinik wajib diisi.', 400);
   }
 
+  const hasDesc = description !== undefined || desc !== undefined;
+  const poliDesc = hasDesc
+    ? String((description ?? desc) ?? '').trim() || null
+    : null;
+
   const result = await pool.query(
-    `UPDATE polis
-     SET name = $1,
-         "desc" = $2
-     WHERE poli_id = $3
-     RETURNING poli_id, name, "desc", "desc" AS description`,
-    [name.trim(), poliDesc, poliId]
+    hasDesc
+      ? `UPDATE polis
+         SET name = $1, "desc" = $2
+         WHERE poli_id = $3
+         RETURNING poli_id, name, "desc", "desc" AS description`
+      : `UPDATE polis
+         SET name = $1
+         WHERE poli_id = $2
+         RETURNING poli_id, name, "desc", "desc" AS description`,
+    hasDesc ? [name.trim(), poliDesc, poliId] : [name.trim(), poliId]
   );
 
   if (result.rows.length === 0) {

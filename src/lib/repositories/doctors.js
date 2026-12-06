@@ -42,8 +42,8 @@ export async function listDoctorsWithSchedules(poliId) {
   return result.rows;
 }
 
-export async function getDoctorIdByUserId(userId, db = pool) {
-  const result = await db.query(
+export async function getDoctorIdByUserId(userId) {
+  const result = await pool.query(
     'SELECT doctor_id FROM doctor_profiles WHERE user_id = $1',
     [userId]
   );
