@@ -1,4 +1,8 @@
 export const MIN_PASSWORD_LENGTH = 6;
+export const BCRYPT_ROUNDS = 10;
+export const PAGE_SIZE = 10;
+export const DEFAULT_SCHEDULE_DURATION = 30;
+export const LOGIN_PATH = '/login';
 
 export const PRACTICE_DAYS = Object.freeze([
   'Senin',

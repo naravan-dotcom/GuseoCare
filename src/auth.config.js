@@ -1,6 +1,11 @@
+if (!process.env.AUTH_SECRET) {
+  throw new Error('AUTH_SECRET wajib diisi.');
+}
+
 const authConfig = {
   // Edge-safe config dipakai middleware; provider asli ada di src/auth.js.
   providers: [],
+  secret: process.env.AUTH_SECRET,
   pages: {
     signIn: '/login',
   },

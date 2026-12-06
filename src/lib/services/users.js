@@ -1,8 +1,40 @@
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db';
 import { ApiError } from '@/lib/api/response';
+import { BCRYPT_ROUNDS } from '@/lib/constants';
 import { withTransaction } from '@/lib/db/transaction';
 import { ROLES, ROLE_VALUES } from '@/lib/roles';
+
+const USER_CREATE_RETURNING =
+  'user_id, name, email, role, created_at';
+
+export async function registerPatient(input) {
+  const name = input?.name?.trim();
+  const email = input?.email?.trim().toLowerCase();
+  const password = input?.password;
+
+  if (!name || !email || !password) {
+    throw new ApiError('Nama, email, dan password wajib diisi.', 400);
+  }
+
+  const existing = await pool.query(
+    'SELECT user_id FROM users WHERE LOWER(email) = $1',
+    [email]
+  );
+  if (existing.rows.length > 0) {
+    throw new ApiError('Email sudah digunakan oleh akun lain.', 409);
+  }
+
+  const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
+  const result = await pool.query(
+    `INSERT INTO users (name, email, password, role)
+     VALUES ($1, $2, $3, $4)
+     RETURNING ${USER_CREATE_RETURNING}`,
+    [name, email, hashedPassword, ROLES.PASIEN]
+  );
+
+  return result.rows[0];
+}
 
 export async function listUsers() {
   const result = await pool.query(`
@@ -46,7 +78,7 @@ export async function createUser(input) {
     );
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+  const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
   const newUser = await withTransaction(async (client) => {
     const userRes = await client.query(
       `INSERT INTO users (name, email, password, role)
@@ -90,7 +122,7 @@ export async function updateUser(userId, input) {
   }
 
   const hashedPassword = password?.trim()
-    ? await bcrypt.hash(password.trim(), 10)
+    ? await bcrypt.hash(password.trim(), BCRYPT_ROUNDS)
     : null;
 
   const updatedUser = await withTransaction(async (client) => {

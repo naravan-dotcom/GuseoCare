@@ -1,3 +1,5 @@
+import 'server-only';
+
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
@@ -19,7 +21,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!email || !password) return null;
 
         const result = await pool.query(
-          'SELECT * FROM users WHERE LOWER(email) = $1',
+          `SELECT user_id, name, email, role, password, created_at
+           FROM users
+           WHERE LOWER(email) = $1`,
           [email]
         );
         const user = result.rows[0];
