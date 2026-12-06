@@ -1,6 +1,6 @@
 import { requirePageUser } from '@/lib/session';
 import { getProfile } from '@/lib/services/profile';
-import ProfilePage from './ProfilePage';
+import ProfilePage from './profile-client';
 
 export const dynamic = 'force-dynamic';
 

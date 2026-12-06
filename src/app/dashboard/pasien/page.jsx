@@ -4,7 +4,7 @@ import { resolveDashboardTab } from '@/lib/dashboardTabs';
 import { listDoctorsWithSchedules } from '@/lib/repositories/doctors';
 import { listAppointments } from '@/lib/services/appointments';
 import { listMedicalRecords } from '@/lib/services/medicalRecords';
-import PatientDashboard from './PatientDashboard';
+import PatientDashboard from './pasien-client';
 
 export const dynamic = 'force-dynamic';
 

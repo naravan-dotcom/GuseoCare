@@ -60,12 +60,12 @@ export default async function HomePage() {
               >
                 Buat Janji Temu Sekarang
               </Link>
-              <a
+              <Link
                 href="/daftardokter"
                 className="rounded-xl border border-slate-400 bg-slate-750 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white hover:bg-slate-800"
               >
                 Lihat Jadwal Dokter
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -89,7 +89,7 @@ export default async function HomePage() {
               className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-teal-500"
             >
               <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 font-bold text-teal-700">
-                0{poli.poli_id}
+                {String(poli.poli_id).padStart(2, '0')}
               </div>
               <h3 className="text-lg font-bold text-slate-900">{poli.name}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">

@@ -7,8 +7,10 @@ import {
   createPoliAction,
   deletePoliAction,
   updatePoliAction,
-} from '@/app/actions/polis';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+} from '@/app/dashboard/admin/action';
+import EmptyState from '@/components/shared/EmptyState';
+import FeedbackAlert from '@/components/shared/FeedbackAlert';
+import FormError from '@/components/shared/FormError';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -136,30 +138,11 @@ export default function PoliManagementTab({ polis, onRefresh }) {
         </Button>
       </div>
 
-      {feedback.message && (
-        <Alert
-          variant={feedback.type === 'error' ? 'destructive' : 'default'}
-          className={
-            feedback.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-800'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          }
-        >
-          <AlertDescription
-            className={
-              feedback.type === 'error' ? 'text-rose-800' : 'text-emerald-800'
-            }
-          >
-            {feedback.message}
-          </AlertDescription>
-        </Alert>
-      )}
+      <FeedbackAlert feedback={feedback} />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {polis.length === 0 ? (
-          <div className="col-span-full rounded-2xl border border-slate-200 bg-white py-14 text-center text-sm text-slate-500">
-            Belum ada data poliklinik.
-          </div>
+          <EmptyState className="col-span-full">Belum ada data poliklinik.</EmptyState>
         ) : (
           polis.map((poli) => (
             <Card key={poli.poli_id} className="rounded-2xl ring-slate-200">
@@ -219,16 +202,7 @@ export default function PoliManagementTab({ polis, onRefresh }) {
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {formError && (
-              <Alert
-                variant="destructive"
-                className="border-rose-200 bg-rose-50 text-rose-800"
-              >
-                <AlertDescription className="text-rose-800">
-                  {formError}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FormError message={formError} />
 
             <div className="space-y-1.5">
               <Label htmlFor="poli-name" className="text-sm font-medium text-slate-700">

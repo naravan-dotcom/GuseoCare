@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import ConfirmModal from '@/components/ConfirmModal';
 import DataPagination from '@/components/DataPagination';
@@ -9,8 +9,12 @@ import {
   createUserAction,
   deleteUserAction,
   updateUserAction,
-} from '@/app/actions/users';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+} from '@/app/dashboard/admin/action';
+import FeedbackAlert from '@/components/shared/FeedbackAlert';
+import FilterPills from '@/components/shared/FilterPills';
+import FormError from '@/components/shared/FormError';
+import { usePagination } from '@/hooks/usePagination';
+import { PAGE_SIZE } from '@/lib/constants';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -47,8 +51,6 @@ const ROLE_BADGE_CLASSES = {
   pasien: 'bg-sky-100 text-sky-800 hover:bg-sky-100',
 };
 
-const PAGE_SIZE = 10;
-
 export default function UserManagementTab({
   users,
   polis,
@@ -60,7 +62,6 @@ export default function UserManagementTab({
   const [search, setSearch] = useState('');
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const [sortOrder, setSortOrder] = useState('name-asc');
-  const [page, setPage] = useState(1);
 
   // Modal Create / Edit
   const [modalOpen, setModalOpen] = useState(false);
@@ -113,16 +114,14 @@ export default function UserManagementTab({
     });
   }, [users, roleFilter, dateFilter, search, sortOrder]);
 
-  const totalPages = Math.max(1, Math.ceil(visibleUsers.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pagedUsers = visibleUsers.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
-
-  useEffect(() => {
-    setPage(1);
-  }, [roleFilter, dateFilter, search, sortOrder]);
+  const {
+    page: currentPage,
+    totalPages,
+    pageItems: pagedUsers,
+    setPage,
+  } = usePagination(visibleUsers, {
+    resetKey: `${roleFilter}|${dateFilter}|${search}|${sortOrder}`,
+  });
 
   function openCreateModal() {
     setEditingUser(null);
@@ -249,52 +248,22 @@ export default function UserManagementTab({
         </Button>
       </div>
 
-      {feedback.message && (
-        <Alert
-          variant={feedback.type === 'error' ? 'destructive' : 'default'}
-          className={
-            feedback.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-800'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          }
-        >
-          <AlertDescription
-            className={
-              feedback.type === 'error' ? 'text-rose-800' : 'text-emerald-800'
-            }
-          >
-            {feedback.message}
-          </AlertDescription>
-        </Alert>
-      )}
+      <FeedbackAlert feedback={feedback} />
 
       {/* Filter Peran, Tanggal Registrasi, dan Pencarian */}
       <div className="flex flex-col gap-4">
         {/* Baris 1: Filter Role */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
-          {[
+        <FilterPills
+          className="border-b border-slate-200 pb-3"
+          value={roleFilter}
+          onChange={setRoleFilter}
+          items={[
             { id: 'all', label: `Semua (${roleCounts.all})` },
             { id: 'admin', label: `Admin (${roleCounts.admin})` },
             { id: 'dokter', label: `Dokter (${roleCounts.dokter})` },
             { id: 'pasien', label: `Pasien (${roleCounts.pasien})` },
-          ].map((pill) => (
-            <Button
-              key={pill.id}
-              type="button"
-              variant={roleFilter === pill.id ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setRoleFilter(pill.id)}
-              className={cn(
-                'h-8 rounded-full px-4 text-xs font-semibold',
-                roleFilter === pill.id
-                  ? ''
-                  : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
-              )}
-            >
-              {pill.label}
-            </Button>
-          ))}
-        </div>
+          ]}
+        />
 
         {/* Baris 2: Search di kiri, Filter Tanggal & Sort di kanan */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -450,16 +419,7 @@ export default function UserManagementTab({
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {formError && (
-              <Alert
-                variant="destructive"
-                className="border-rose-200 bg-rose-50 text-rose-800"
-              >
-                <AlertDescription className="text-rose-800">
-                  {formError}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FormError message={formError} />
 
             <div className="space-y-1.5">
               <Label htmlFor="user-name" className="text-sm font-medium text-slate-700">

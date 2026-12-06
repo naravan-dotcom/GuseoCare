@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import StatusBadge from '@/components/StatusBadge';
 import DashboardNav from '@/components/dashboard/DashboardNav';
@@ -12,15 +12,22 @@ import PoliManagementTab from '@/components/admin/PoliManagementTab';
 import AnalyticsReportTab from '@/components/admin/AnalyticsReportTab';
 import { formatDateID } from '@/lib/format';
 import { filterAppointmentsByStatus } from '@/lib/domain/appointments';
-import { updatePrescriptionStatusAction } from '@/app/actions/prescriptions';
 import {
   createMedicineAction,
   deleteMedicineAction,
+  updateAppointmentAction,
   updateMedicineAction,
-} from '@/app/actions/medicines';
-import { updateAppointmentAction } from '@/app/actions/appointments';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+  updatePrescriptionStatusAction,
+} from './action';
+import EmptyState from '@/components/shared/EmptyState';
+import FeedbackAlert from '@/components/shared/FeedbackAlert';
+import FilterPills from '@/components/shared/FilterPills';
+import FormError from '@/components/shared/FormError';
+import MedicineTypeBadge from '@/components/shared/MedicineTypeBadge';
+import RejectAppointmentModal from '@/components/shared/RejectAppointmentModal';
+import { useDashboardTab } from '@/hooks/useDashboardTab';
+import { usePagination } from '@/hooks/usePagination';
+import { PAGE_SIZE } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -50,8 +57,6 @@ import {
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 
-const PAGE_SIZE = 10;
-
 export default function AdminDashboard({
   user,
   prescriptions,
@@ -67,30 +72,17 @@ export default function AdminDashboard({
     router.refresh();
   }
 
-  function changeTab(tabId) {
-    setActiveTab(tabId);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', tabId);
-      window.history.replaceState(null, '', url);
-    }
-  }
-
-  const [activeTab, setActiveTab] = useState(initialTab || 'prescriptions');
-
-  useEffect(() => {
-    if (initialTab) setActiveTab(initialTab);
-  }, [initialTab]);
+  const { activeTab, changeTab } = useDashboardTab(
+    initialTab,
+    'prescriptions'
+  );
 
   // Filter states
   const [prsFilter, setPrsFilter] = useState('all');
-  const [prsPage, setPrsPage] = useState(1);
   const [aptFilter, setAptFilter] = useState('all');
-  const [aptPage, setAptPage] = useState(1);
   const [medSearch, setMedSearch] = useState('');
   const [medStockFilter, setMedStockFilter] = useState('all');
   const [medSort, setMedSort] = useState('name-asc');
-  const [medPage, setMedPage] = useState(1);
 
   // Action states Resep
   const [processingPrsId, setProcessingPrsId] = useState(null);
@@ -180,38 +172,28 @@ export default function AdminDashboard({
     [appointments, aptFilter]
   );
 
-  const prsTotalPages = Math.max(1, Math.ceil(visiblePrescriptions.length / PAGE_SIZE));
-  const prsCurrentPage = Math.min(prsPage, prsTotalPages);
-  const pagedPrescriptions = visiblePrescriptions.slice(
-    (prsCurrentPage - 1) * PAGE_SIZE,
-    prsCurrentPage * PAGE_SIZE
-  );
+  const {
+    page: prsCurrentPage,
+    totalPages: prsTotalPages,
+    pageItems: pagedPrescriptions,
+    setPage: setPrsPage,
+  } = usePagination(visiblePrescriptions, { resetKey: prsFilter });
 
-  const medTotalPages = Math.max(1, Math.ceil(visibleMedicines.length / PAGE_SIZE));
-  const medCurrentPage = Math.min(medPage, medTotalPages);
-  const pagedMedicines = visibleMedicines.slice(
-    (medCurrentPage - 1) * PAGE_SIZE,
-    medCurrentPage * PAGE_SIZE
-  );
+  const {
+    page: medCurrentPage,
+    totalPages: medTotalPages,
+    pageItems: pagedMedicines,
+    setPage: setMedPage,
+  } = usePagination(visibleMedicines, {
+    resetKey: `${medSearch}|${medStockFilter}|${medSort}`,
+  });
 
-  const aptTotalPages = Math.max(1, Math.ceil(visibleAppointments.length / PAGE_SIZE));
-  const aptCurrentPage = Math.min(aptPage, aptTotalPages);
-  const pagedAppointments = visibleAppointments.slice(
-    (aptCurrentPage - 1) * PAGE_SIZE,
-    aptCurrentPage * PAGE_SIZE
-  );
-
-  useEffect(() => {
-    setPrsPage(1);
-  }, [prsFilter]);
-
-  useEffect(() => {
-    setAptPage(1);
-  }, [aptFilter]);
-
-  useEffect(() => {
-    setMedPage(1);
-  }, [medSearch, medStockFilter, medSort]);
+  const {
+    page: aptCurrentPage,
+    totalPages: aptTotalPages,
+    pageItems: pagedAppointments,
+    setPage: setAptPage,
+  } = usePagination(visibleAppointments, { resetKey: aptFilter });
 
   // Handler Update Status Resep Farmasi
   async function handleUpdatePrescriptionStatus(prsId, nextStatus) {
@@ -459,29 +441,12 @@ export default function AdminDashboard({
               </p>
             </div>
 
-            {prsFeedback.message && (
-              <Alert
-                variant={prsFeedback.type === 'error' ? 'destructive' : 'default'}
-                className={
-                  prsFeedback.type === 'error'
-                    ? 'border-rose-200 bg-rose-50 text-rose-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }
-              >
-                <AlertDescription
-                  className={
-                    prsFeedback.type === 'error'
-                      ? 'text-rose-800'
-                      : 'text-emerald-800'
-                  }
-                >
-                  {prsFeedback.message}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FeedbackAlert feedback={prsFeedback} />
 
-            <div className="flex flex-wrap items-center gap-2">
-              {[
+            <FilterPills
+              value={prsFilter}
+              onChange={setPrsFilter}
+              items={[
                 { id: 'all', label: `Semua (${prescriptions.length})` },
                 {
                   id: 'menunggu diproses',
@@ -492,28 +457,11 @@ export default function AdminDashboard({
                   id: 'sudah diambil',
                   label: `Sudah Diambil (${completedPrsCount})`,
                 },
-              ].map((pill) => (
-                <Button
-                  key={pill.id}
-                  type="button"
-                  variant={prsFilter === pill.id ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setPrsFilter(pill.id)}
-                  className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
-                    prsFilter === pill.id
-                      ? ''
-                      : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
-                  }`}
-                >
-                  {pill.label}
-                </Button>
-              ))}
-            </div>
+              ]}
+            />
 
             {visiblePrescriptions.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center text-sm text-slate-500">
-                Tidak ada data resep pada kategori ini.
-              </div>
+              <EmptyState>Tidak ada data resep pada kategori ini.</EmptyState>
             ) : (
               <div className="grid gap-5">
                 {pagedPrescriptions.map((prs) => {
@@ -629,15 +577,7 @@ export default function AdminDashboard({
                                       {item.medicine_name}
                                     </TableCell>
                                     <TableCell className="px-4 py-3">
-                                      <Badge
-                                        className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${
-                                          item.medicine_type === 'keras'
-                                            ? 'bg-rose-100 text-rose-800 hover:bg-rose-100'
-                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-100'
-                                        }`}
-                                      >
-                                        {item.medicine_type}
-                                      </Badge>
+                                      <MedicineTypeBadge type={item.medicine_type} />
                                     </TableCell>
                                     <TableCell className="px-4 py-3 font-medium text-slate-800">
                                       {item.quantity} unit
@@ -695,52 +635,20 @@ export default function AdminDashboard({
               </Button>
             </div>
 
-            {medFeedback.message && (
-              <Alert
-                variant={medFeedback.type === 'error' ? 'destructive' : 'default'}
-                className={
-                  medFeedback.type === 'error'
-                    ? 'border-rose-200 bg-rose-50 text-rose-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }
-              >
-                <AlertDescription
-                  className={
-                    medFeedback.type === 'error'
-                      ? 'text-rose-800'
-                      : 'text-emerald-800'
-                  }
-                >
-                  {medFeedback.message}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FeedbackAlert feedback={medFeedback} />
 
             {/* Filter Status Stok & Pencarian */}
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap items-center gap-2">
-                {[
+              <FilterPills
+                value={medStockFilter}
+                onChange={setMedStockFilter}
+                items={[
                   { id: 'all', label: `Semua (${medicines.length})` },
                   { id: 'available', label: `Tersedia (${availableMedCount})` },
                   { id: 'low', label: `Stok Menipis (${lowStockCount})` },
                   { id: 'empty', label: `Stok Habis (${emptyMedCount})` },
-                ].map((pill) => (
-                  <Button
-                    key={pill.id}
-                    type="button"
-                    variant={medStockFilter === pill.id ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setMedStockFilter(pill.id)}
-                    className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
-                      medStockFilter === pill.id
-                        ? ''
-                        : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
-                    }`}
-                  >
-                    {pill.label}
-                  </Button>
-                ))}
-              </div>
+                ]}
+              />
 
               <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
                 <Input
@@ -798,15 +706,7 @@ export default function AdminDashboard({
                             {med.desc || '-'}
                           </TableCell>
                           <TableCell className="px-5 py-3.5">
-                            <span
-                              className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${
-                                med.type === 'keras'
-                                  ? 'bg-rose-100 text-rose-800'
-                                  : 'bg-slate-100 text-slate-700'
-                              }`}
-                            >
-                              {med.type}
-                            </span>
+                            <MedicineTypeBadge type={med.type} />
                           </TableCell>
                           <TableCell className="px-5 py-3.5">
                             <span
@@ -872,29 +772,12 @@ export default function AdminDashboard({
               </p>
             </div>
 
-            {aptFeedback.message && (
-              <Alert
-                variant={aptFeedback.type === 'error' ? 'destructive' : 'default'}
-                className={
-                  aptFeedback.type === 'error'
-                    ? 'border-rose-200 bg-rose-50 text-rose-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }
-              >
-                <AlertDescription
-                  className={
-                    aptFeedback.type === 'error'
-                      ? 'text-rose-800'
-                      : 'text-emerald-800'
-                  }
-                >
-                  {aptFeedback.message}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FeedbackAlert feedback={aptFeedback} />
 
-            <div className="flex flex-wrap items-center gap-2">
-              {[
+            <FilterPills
+              value={aptFilter}
+              onChange={setAptFilter}
+              items={[
                 { id: 'all', label: `Semua (${appointments.length})` },
                 {
                   id: 'pending',
@@ -903,23 +786,8 @@ export default function AdminDashboard({
                 { id: 'approved', label: 'Disetujui / Terjadwal' },
                 { id: 'done', label: 'Selesai Diperiksa' },
                 { id: 'closed', label: 'Ditolak / Dibatalkan' },
-              ].map((pill) => (
-                <Button
-                  key={pill.id}
-                  type="button"
-                  variant={aptFilter === pill.id ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setAptFilter(pill.id)}
-                  className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
-                    aptFilter === pill.id
-                      ? ''
-                      : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
-                  }`}
-                >
-                  {pill.label}
-                </Button>
-              ))}
-            </div>
+              ]}
+            />
 
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
               <Table>
@@ -967,7 +835,7 @@ export default function AdminDashboard({
                         </TableCell>
                         <TableCell className="px-5 py-3.5 text-xs text-slate-700">
                           <div className="font-medium">
-                            {formatDateID(apt.booking_date || apt.apt_date)}
+                            {formatDateID(apt.booking_date)}
                           </div>
                           <div className="text-slate-500">
                             Pukul {String(apt.start_time).slice(0, 5)} WITA
@@ -1062,16 +930,7 @@ export default function AdminDashboard({
           </DialogHeader>
 
           <form onSubmit={handleSaveMedicine} className="space-y-4">
-            {medError && (
-              <Alert
-                variant="destructive"
-                className="border-rose-200 bg-rose-50 text-rose-800"
-              >
-                <AlertDescription className="text-rose-800">
-                  {medError}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FormError message={medError} />
 
             <div className="space-y-1.5">
               <Label htmlFor="med-name" className="text-sm font-medium text-slate-700">
@@ -1157,72 +1016,24 @@ export default function AdminDashboard({
       </Dialog>
 
       {/* MODAL TOLAK JANJI TEMU OLEH ADMIN */}
-      <Dialog
+      <RejectAppointmentModal
         open={Boolean(rejectTarget)}
-        onOpenChange={(open) => {
-          if (!open && !rejecting) setRejectTarget(null);
-        }}
-      >
-        <DialogContent className="max-w-md sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              Tolak Janji Temu #{rejectTarget?.apt_id}
-            </DialogTitle>
-            <DialogDescription>
-              Pasien:{' '}
-              <strong className="text-slate-800">{rejectTarget?.patient_name}</strong>{' '}
-              • Dokter: {rejectTarget?.doctor_name}
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleRejectSubmit} className="space-y-4">
-            {rejectError && (
-              <Alert
-                variant="destructive"
-                className="border-rose-200 bg-rose-50 text-rose-800"
-              >
-                <AlertDescription className="text-rose-800">
-                  {rejectError}
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <div className="space-y-1.5">
-              <Label htmlFor="reject-reason" className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-                Alasan Penolakan <span className="text-rose-600">*</span>
-              </Label>
-              <Textarea
-                id="reject-reason"
-                rows={3}
-                required
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Contoh: Dokter berhalangan hadir, silakan pilih jadwal lain..."
-                className="min-h-24 rounded-xl px-3.5 py-2.5 text-sm"
-              />
-            </div>
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={rejecting}
-                onClick={() => setRejectTarget(null)}
-                className="h-9 rounded-xl text-xs font-semibold"
-              >
-                Batal
-              </Button>
-              <Button
-                type="submit"
-                disabled={rejecting}
-                className="h-9 rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white hover:bg-rose-700"
-              >
-                {rejecting ? 'Mengirim...' : 'Konfirmasi Penolakan'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+        textareaId="reject-reason"
+        title={`Tolak Janji Temu #${rejectTarget?.apt_id ?? ''}`}
+        description={
+          <>
+            Pasien:{' '}
+            <strong className="text-slate-800">{rejectTarget?.patient_name}</strong>{' '}
+            • Dokter: {rejectTarget?.doctor_name}
+          </>
+        }
+        reason={rejectReason}
+        error={rejectError}
+        submitting={rejecting}
+        onReasonChange={setRejectReason}
+        onCancel={() => setRejectTarget(null)}
+        onSubmit={handleRejectSubmit}
+      />
 
       {/* MODAL KONFIRMASI HAPUS OBAT */}
       <ConfirmModal

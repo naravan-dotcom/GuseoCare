@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import { formatDateID } from '@/lib/format';
 import { dashboardPathFor } from '@/lib/roles';
-import { updateProfileAction } from '@/app/actions/profile';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { updateProfileAction } from './action';
+import FeedbackAlert from '@/components/shared/FeedbackAlert';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -206,26 +206,7 @@ export default function ProfilePage({ initialProfile }) {
 
           <CardContent>
             <form onSubmit={handleSaveProfile} className="space-y-4">
-              {profileFeedback.message && (
-                <Alert
-                  variant={profileFeedback.type === 'error' ? 'destructive' : 'default'}
-                  className={
-                    profileFeedback.type === 'error'
-                      ? 'border-rose-200 bg-rose-50 text-rose-800'
-                      : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  }
-                >
-                  <AlertDescription
-                    className={
-                      profileFeedback.type === 'error'
-                        ? 'text-rose-800'
-                        : 'text-emerald-800'
-                    }
-                  >
-                    {profileFeedback.message}
-                  </AlertDescription>
-                </Alert>
-              )}
+              <FeedbackAlert feedback={profileFeedback} />
 
               <div className="space-y-1.5">
                 <Label htmlFor="profile-name" className="text-sm font-medium text-slate-700">
@@ -310,26 +291,7 @@ export default function ProfilePage({ initialProfile }) {
 
           <CardContent>
             <form onSubmit={handleChangePassword} className="space-y-4">
-              {passwordFeedback.message && (
-                <Alert
-                  variant={passwordFeedback.type === 'error' ? 'destructive' : 'default'}
-                  className={
-                    passwordFeedback.type === 'error'
-                      ? 'border-rose-200 bg-rose-50 text-rose-800'
-                      : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  }
-                >
-                  <AlertDescription
-                    className={
-                      passwordFeedback.type === 'error'
-                        ? 'text-rose-800'
-                        : 'text-emerald-800'
-                    }
-                  >
-                    {passwordFeedback.message}
-                  </AlertDescription>
-                </Alert>
-              )}
+              <FeedbackAlert feedback={passwordFeedback} />
 
               <div className="space-y-1.5">
                 <Label htmlFor="current-password" className="text-sm font-medium text-slate-700">

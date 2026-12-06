@@ -9,8 +9,11 @@ import {
   createScheduleAction,
   deleteScheduleAction,
   updateScheduleAction,
-} from '@/app/actions/schedules';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+} from '@/app/dashboard/dokter/action';
+import EmptyState from '@/components/shared/EmptyState';
+import FeedbackAlert from '@/components/shared/FeedbackAlert';
+import FormError from '@/components/shared/FormError';
+import { DEFAULT_SCHEDULE_DURATION } from '@/lib/constants';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -143,35 +146,18 @@ export default function ScheduleManagementTab({ schedules, onRefresh }) {
         </Button>
       </div>
 
-      {feedback.message && (
-        <Alert
-          variant={feedback.type === 'error' ? 'destructive' : 'default'}
-          className={
-            feedback.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-800'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          }
-        >
-          <AlertDescription
-            className={
-              feedback.type === 'error' ? 'text-rose-800' : 'text-emerald-800'
-            }
-          >
-            {feedback.message}
-          </AlertDescription>
-        </Alert>
-      )}
+      <FeedbackAlert feedback={feedback} />
 
       {schedules.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center text-sm text-slate-500">
+        <EmptyState>
           Anda belum memiliki jadwal praktik. Klik &ldquo;+ Tambah Slot Jadwal&rdquo;
           untuk mulai mengatur ketersediaan konsultasi.
-        </div>
+        </EmptyState>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {schedules.map((sch) => {
             const start = String(sch.start_time).slice(0, 5);
-            const end = formatEndTime(start, sch.duration || 30);
+            const end = formatEndTime(start, sch.duration || DEFAULT_SCHEDULE_DURATION);
 
             return (
               <Card key={sch.sch_id} className="rounded-2xl ring-slate-200">
@@ -185,7 +171,7 @@ export default function ScheduleManagementTab({ schedules, onRefresh }) {
                         {sch.day}
                       </Badge>
                       <span className="text-xs font-medium text-slate-400">
-                        {sch.duration || 30} menit
+                        {sch.duration || DEFAULT_SCHEDULE_DURATION} menit
                       </span>
                     </div>
                     <p className="mt-3 flex items-center gap-1.5 text-lg font-bold text-slate-900">
@@ -235,16 +221,7 @@ export default function ScheduleManagementTab({ schedules, onRefresh }) {
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {formError && (
-              <Alert
-                variant="destructive"
-                className="border-rose-200 bg-rose-50 text-rose-800"
-              >
-                <AlertDescription className="text-rose-800">
-                  {formError}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FormError message={formError} />
 
             <div className="space-y-1.5">
               <Label htmlFor="schedule-day" className="text-sm font-medium text-slate-700">
@@ -287,7 +264,7 @@ export default function ScheduleManagementTab({ schedules, onRefresh }) {
                   id="schedule-duration"
                   type="text"
                   readOnly
-                  value="30 Menit (Tetap)"
+                  value={`${DEFAULT_SCHEDULE_DURATION} Menit (Tetap)`}
                   className="h-10 cursor-not-allowed rounded-xl bg-slate-100 px-3.5 text-sm text-slate-500"
                 />
               </div>
@@ -297,7 +274,7 @@ export default function ScheduleManagementTab({ schedules, onRefresh }) {
               <p className="text-xs text-slate-500">
                 Slot konsultasi: <strong>{day}</strong>, pukul{' '}
                 <strong>
-                  {startTime} – {formatEndTime(startTime, 30)} WITA
+                  {startTime} – {formatEndTime(startTime, DEFAULT_SCHEDULE_DURATION)} WITA
                 </strong>
                 .
               </p>

@@ -6,7 +6,7 @@ import { listMedicines } from '@/lib/services/medicines';
 import { listPolis } from '@/lib/services/polis';
 import { listPrescriptions } from '@/lib/services/prescriptions';
 import { listUsers } from '@/lib/services/users';
-import AdminDashboard from './AdminDashboard';
+import AdminDashboard from './admin-client';
 
 export const dynamic = 'force-dynamic';
 

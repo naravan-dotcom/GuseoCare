@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import DataPagination from '@/components/DataPagination';
+import { usePagination } from '@/hooks/usePagination';
+import { PAGE_SIZE } from '@/lib/constants';
 import {
   Table,
   TableBody,
@@ -11,8 +13,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
-const PAGE_SIZE = 10;
-
 export default function AnalyticsReportTab({
   appointments = [],
   prescriptions = [],
@@ -20,7 +20,6 @@ export default function AnalyticsReportTab({
   polis = [],
   users = [],
 }) {
-  const [doctorPage, setDoctorPage] = useState(1);
   // 1. Ringkasan KPI Utama
   const summary = useMemo(() => {
     const totalAppointments = appointments.length;
@@ -109,10 +108,11 @@ export default function AnalyticsReportTab({
     const map = new Map();
 
     appointments.forEach((apt) => {
-      const key = apt.doctor_name || `Dokter #${apt.doctor_id}`;
+      const key = apt.doctor_id ?? apt.doctor_name;
       if (!map.has(key)) {
         map.set(key, {
-          doctorName: key,
+          doctorId: apt.doctor_id,
+          doctorName: apt.doctor_name || `Dokter #${apt.doctor_id}`,
           poliName: apt.poli_name || '-',
           total: 0,
           done: 0,
@@ -140,16 +140,12 @@ export default function AnalyticsReportTab({
       .sort((a, b) => b.done - a.done || b.total - a.total);
   }, [appointments]);
 
-  const doctorTotalPages = Math.max(1, Math.ceil(doctorReport.length / PAGE_SIZE));
-  const doctorCurrentPage = Math.min(doctorPage, doctorTotalPages);
-  const pagedDoctors = doctorReport.slice(
-    (doctorCurrentPage - 1) * PAGE_SIZE,
-    doctorCurrentPage * PAGE_SIZE
-  );
-
-  useEffect(() => {
-    setDoctorPage(1);
-  }, [appointments]);
+  const {
+    page: doctorCurrentPage,
+    totalPages: doctorTotalPages,
+    pageItems: pagedDoctors,
+    setPage: setDoctorPage,
+  } = usePagination(doctorReport, { resetKey: appointments });
 
   // 4. Laporan Penggunaan Obat
   const medicineReport = useMemo(() => {
@@ -413,7 +409,7 @@ export default function AnalyticsReportTab({
               <TableBody>
                 {pagedDoctors.map((doc) => (
                   <TableRow
-                    key={doc.doctorName}
+                    key={doc.doctorId ?? doc.doctorName}
                     className="border-slate-200 hover:bg-slate-50/70"
                   >
                     <TableCell className="px-4 py-3 font-semibold text-slate-900">

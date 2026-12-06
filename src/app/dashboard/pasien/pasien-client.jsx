@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import StatusBadge from '@/components/StatusBadge';
@@ -19,10 +19,18 @@ import {
 import {
   createAppointmentAction,
   updateAppointmentAction,
-} from '@/app/actions/appointments';
+} from './action';
 import ConfirmModal from '@/components/ConfirmModal';
 import DataPagination from '@/components/DataPagination';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import EmptyState from '@/components/shared/EmptyState';
+import FeedbackAlert from '@/components/shared/FeedbackAlert';
+import FilterPills from '@/components/shared/FilterPills';
+import FormError from '@/components/shared/FormError';
+import MedicalRecordCard from '@/components/shared/MedicalRecordCard';
+import MedicineTypeBadge from '@/components/shared/MedicineTypeBadge';
+import { useDashboardTab } from '@/hooks/useDashboardTab';
+import { usePagination } from '@/hooks/usePagination';
+import { PAGE_SIZE } from '@/lib/constants';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -42,17 +50,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-
-const PAGE_SIZE = 10;
 
 export default function PatientDashboard({
   user,
@@ -68,23 +66,9 @@ export default function PatientDashboard({
     router.refresh();
   }
 
-  function changeTab(tabId) {
-    setActiveTab(tabId);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', tabId);
-      window.history.replaceState(null, '', url);
-    }
-  }
+  const { activeTab, changeTab } = useDashboardTab(initialTab, 'booking');
 
-  const [activeTab, setActiveTab] = useState(initialTab || 'booking');
-
-  useEffect(() => {
-    if (initialTab) setActiveTab(initialTab);
-  }, [initialTab]);
   const [aptFilter, setAptFilter] = useState('all'); // 'all' | 'active' | 'history'
-  const [aptPage, setAptPage] = useState(1);
-  const [recordsPage, setRecordsPage] = useState(1);
 
   // Form Booking State
   const [selectedPoli, setSelectedPoli] = useState('Semua');
@@ -157,23 +141,19 @@ export default function PatientDashboard({
     [appointments]
   );
 
-  const aptTotalPages = Math.max(1, Math.ceil(visibleAppointments.length / PAGE_SIZE));
-  const aptCurrentPage = Math.min(aptPage, aptTotalPages);
-  const pagedAppointments = visibleAppointments.slice(
-    (aptCurrentPage - 1) * PAGE_SIZE,
-    aptCurrentPage * PAGE_SIZE
-  );
+  const {
+    page: aptCurrentPage,
+    totalPages: aptTotalPages,
+    pageItems: pagedAppointments,
+    setPage: setAptPage,
+  } = usePagination(visibleAppointments, { resetKey: aptFilter });
 
-  const recordsTotalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
-  const recordsCurrentPage = Math.min(recordsPage, recordsTotalPages);
-  const pagedRecords = records.slice(
-    (recordsCurrentPage - 1) * PAGE_SIZE,
-    recordsCurrentPage * PAGE_SIZE
-  );
-
-  useEffect(() => {
-    setAptPage(1);
-  }, [aptFilter]);
+  const {
+    page: recordsCurrentPage,
+    totalPages: recordsTotalPages,
+    pageItems: pagedRecords,
+    setPage: setRecordsPage,
+  } = usePagination(records);
 
   const activeAppointmentsCount = appointmentCounts.active;
   const historyAppointmentsCount = appointmentCounts.history;
@@ -203,7 +183,7 @@ export default function PatientDashboard({
       const result = await createAppointmentAction({
         doctor_id: Number(selectedDoctorId),
         sch_id: Number(selectedSchId),
-        apt_date: aptDate,
+        booking_date: aptDate,
         complaint: complaint.trim(),
       });
 
@@ -259,7 +239,7 @@ export default function PatientDashboard({
   function openRescheduleModal(apt) {
     setRescheduleTarget(apt);
     setRescheduleSchId(String(apt.sch_id));
-    setRescheduleDate(toDateInputValue(apt.booking_date || apt.apt_date));
+    setRescheduleDate(toDateInputValue(apt.booking_date));
     setRescheduleError('');
   }
 
@@ -332,45 +312,6 @@ export default function PatientDashboard({
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar user={user} />
 
-      {/* Header Portal Pasien */}
-      <section className="border-b border-slate-800 bg-slate-900 py-10 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-teal-400">
-                Portal Layanan Pasien
-              </p>
-              <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Selamat Datang, {user?.name}
-              </h1>
-              <p className="mt-1 text-sm text-slate-300">
-                Kelola jadwal konsultasi dokter spesialis, riwayat pemeriksaan klinis, dan
-                resep farmasi Anda.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:flex">
-              <div className="rounded-xl border border-slate-700 bg-slate-800 px-5 py-3">
-                <span className="block text-xs font-medium text-slate-400">
-                  Janji Temu Aktif
-                </span>
-                <span className="mt-0.5 block text-2xl font-bold text-white">
-                  {activeAppointmentsCount}
-                </span>
-              </div>
-              <div className="rounded-xl border border-slate-700 bg-slate-800 px-5 py-3">
-                <span className="block text-xs font-medium text-slate-400">
-                  Riwayat Rekam Medis
-                </span>
-                <span className="mt-0.5 block text-2xl font-bold text-teal-400">
-                  {records.length}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Sub-Navigasi Tab Dashboard */}
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl gap-6 overflow-x-auto px-4 sm:px-6 lg:px-8">
@@ -434,26 +375,7 @@ export default function PatientDashboard({
                   </span>
                 </div>
 
-                {feedback.message && (
-                  <Alert
-                    variant={feedback.type === 'error' ? 'destructive' : 'default'}
-                    className={
-                      feedback.type === 'error'
-                        ? 'mt-5 border-rose-200 bg-rose-50 text-rose-800'
-                        : 'mt-5 border-emerald-200 bg-emerald-50 text-emerald-800'
-                    }
-                  >
-                    <AlertDescription
-                      className={
-                        feedback.type === 'error'
-                          ? 'text-rose-800'
-                          : 'text-emerald-800'
-                      }
-                    >
-                      {feedback.message}
-                    </AlertDescription>
-                  </Alert>
-                )}
+                <FeedbackAlert feedback={feedback} className="mt-5" />
 
                 <form onSubmit={handleBookingSubmit} className="mt-6 space-y-5">
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -693,34 +615,18 @@ export default function PatientDashboard({
             </div>
 
             {/* Filter Pill Status */}
-            <div className="flex flex-wrap items-center gap-2">
-              {[
+            <FilterPills
+              value={aptFilter}
+              onChange={setAptFilter}
+              items={[
                 { id: 'all', label: `Semua (${appointments.length})` },
                 { id: 'active', label: `Aktif (${activeAppointmentsCount})` },
                 { id: 'history', label: `Selesai / Batal (${historyAppointmentsCount})` },
-              ].map((pill) => {
-                const isPillActive = aptFilter === pill.id;
-                return (
-                  <Button
-                    key={pill.id}
-                    type="button"
-                    variant={isPillActive ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setAptFilter(pill.id)}
-                    className={`h-8 rounded-full px-3.5 text-xs font-semibold ${
-                      isPillActive
-                        ? ''
-                        : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-900'
-                    }`}
-                  >
-                    {pill.label}
-                  </Button>
-                );
-              })}
-            </div>
+              ]}
+            />
 
             {visibleAppointments.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center">
+              <EmptyState>
                 <p className="text-sm text-slate-500">
                   {appointments.length === 0
                     ? 'Belum ada riwayat pengajuan janji temu.'
@@ -734,11 +640,12 @@ export default function PatientDashboard({
                     + Buat Janji Temu Pertama
                   </Button>
                 )}
-              </div>
+              </EmptyState>
             ) : (
               <div className="grid gap-4">
                 {pagedAppointments.map((apt, idx) => {
                   const isNearestActive =
+                    aptCurrentPage === 1 &&
                     idx === 0 &&
                     (apt.status === 'pending' || apt.status === 'approved');
 
@@ -775,7 +682,7 @@ export default function PatientDashboard({
                         </h3>
 
                         <p className="text-sm font-medium text-slate-700">
-                          Jadwal: {formatDateID(apt.booking_date || apt.apt_date)} • Pukul{' '}
+                          Jadwal: {formatDateID(apt.booking_date)} • Pukul{' '}
                           {String(apt.start_time).slice(0, 5)} WITA ({apt.duration} menit)
                         </p>
 
@@ -785,10 +692,10 @@ export default function PatientDashboard({
                         </p>
 
                         {apt.status === 'rejected' &&
-                          (apt.rejection_reason || apt.reject_reason) && (
+                          apt.rejection_reason && (
                             <div className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800">
                               <strong>Alasan Penolakan:</strong>{' '}
-                              {apt.rejection_reason || apt.reject_reason}
+                              {apt.rejection_reason}
                             </div>
                           )}
                       </div>
@@ -845,7 +752,7 @@ export default function PatientDashboard({
             </div>
 
             {records.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center">
+              <EmptyState>
                 <p className="text-sm font-medium text-slate-600">
                   Belum ada catatan rekam medis yang tersimpan.
                 </p>
@@ -859,128 +766,19 @@ export default function PatientDashboard({
                 >
                   + Buat Janji Konsultasi
                 </Button>
-              </div>
+              </EmptyState>
             ) : (
               <div className="grid gap-6">
                 {pagedRecords.map((rec) => (
-                  <div
+                  <MedicalRecordCard
                     key={rec.mr_id}
-                    className="rounded-2xl border border-slate-200 bg-white p-6"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-                      <div>
-                        <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                          {rec.poli_name} • {formatDateID(rec.booking_date)}
-                        </span>
-                        <h3 className="mt-1 text-lg font-bold text-slate-900">
-                          {rec.doctor_name}
-                        </h3>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        {rec.prs_id && rec.prescription_status && (
-                          <StatusBadge status={rec.prescription_status} />
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            printMedicalRecordPDF(rec, {
-                              patientName: user?.name,
-                            })
-                          }
-                          className="h-8 rounded-xl text-xs font-semibold hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
-                        >
-                          Cetak / Unduh PDF
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                      <div className="rounded-xl bg-slate-50 p-4">
-                        <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                          Diagnosis Medis
-                        </span>
-                        <p className="mt-1 text-sm font-bold text-slate-900">
-                          {rec.diagnosis}
-                        </p>
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 p-4">
-                        <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                          Tindakan Klinis
-                        </span>
-                        <p className="mt-1 text-sm font-medium text-slate-800">
-                          {rec.action || '-'}
-                        </p>
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 p-4">
-                        <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                          Catatan & Anjuran Dokter
-                        </span>
-                        <p className="mt-1 text-sm text-slate-700">
-                          {rec.notes || '-'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {rec.prs_id &&
-                      Array.isArray(rec.prescription_items) &&
-                      rec.prescription_items.length > 0 && (
-                        <div className="mt-5 border-t border-slate-200 pt-4">
-                          <div className="mb-3 flex items-center justify-between">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                              Rincian Resep Obat (No. Resep #{rec.prs_id})
-                            </h4>
-                          </div>
-
-                          <div className="overflow-x-auto rounded-xl border border-slate-200">
-                            <Table>
-                              <TableHeader className="bg-slate-50">
-                                <TableRow className="border-slate-200 hover:bg-transparent">
-                                  <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
-                                    Nama Obat
-                                  </TableHead>
-                                  <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
-                                    Kategori
-                                  </TableHead>
-                                  <TableHead className="px-4 py-2.5 text-xs font-semibold uppercase text-slate-600">
-                                    Jumlah
-                                  </TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {rec.prescription_items.map((item, idx) => (
-                                  <TableRow
-                                    key={item.prsi_id || idx}
-                                    className="border-slate-200 hover:bg-slate-50/70"
-                                  >
-                                    <TableCell className="px-4 py-3 font-semibold text-slate-900">
-                                      {item.medicine_name}
-                                    </TableCell>
-                                    <TableCell className="px-4 py-3">
-                                      <Badge
-                                        className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${
-                                          item.medicine_type === 'keras'
-                                            ? 'bg-rose-100 text-rose-800 hover:bg-rose-100'
-                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-100'
-                                        }`}
-                                      >
-                                        {item.medicine_type}
-                                      </Badge>
-                                    </TableCell>
-                                    <TableCell className="px-4 py-3 font-medium text-slate-800">
-                                      {item.quantity} unit
-                                    </TableCell>
-                                  </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </div>
-                        </div>
-                      )}
-                  </div>
+                    record={rec}
+                    eyebrow={`${rec.poli_name} • ${formatDateID(rec.booking_date)}`}
+                    title={rec.doctor_name}
+                    onPrint={() =>
+                      printMedicalRecordPDF(rec, { patientName: user?.name })
+                    }
+                  />
                 ))}
               </div>
             )}
@@ -1004,7 +802,7 @@ export default function PatientDashboard({
         message={
           cancelTarget
             ? `Anda akan membatalkan konsultasi dengan ${cancelTarget.doctor_name} pada ${formatDateID(
-                cancelTarget.booking_date || cancelTarget.apt_date
+                cancelTarget.booking_date
               )} pukul ${String(cancelTarget.start_time).slice(
                 0,
                 5
@@ -1013,6 +811,7 @@ export default function PatientDashboard({
         }
         confirmText="Ya, Batalkan Janji"
         cancelText="Kembali"
+        loadingText="Membatalkan..."
         loading={Boolean(cancellingId)}
         onCancel={() => setCancelTarget(null)}
         onConfirm={confirmCancelAppointment}
@@ -1035,16 +834,7 @@ export default function PatientDashboard({
           </DialogHeader>
 
           <form onSubmit={handleRescheduleSubmit} className="space-y-4">
-            {rescheduleError && (
-              <Alert
-                variant="destructive"
-                className="border-rose-200 bg-rose-50 text-rose-800"
-              >
-                <AlertDescription className="text-rose-800">
-                  {rescheduleError}
-                </AlertDescription>
-              </Alert>
-            )}
+            <FormError message={rescheduleError} />
 
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wider text-slate-600">
