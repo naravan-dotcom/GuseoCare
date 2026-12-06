@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { signOut } from 'next-auth/react';
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { getInitials } from '@/lib/format';
 import { dashboardPathFor, roleLabelFor } from '@/lib/roles';
 import { dashboardTabsFor } from '@/lib/dashboardTabs';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -17,14 +18,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-
-function getInitials(name = '') {
-  const cleaned = String(name).trim();
-  if (!cleaned) return 'U';
-  const parts = cleaned.split(/\s+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-}
 
 export default function ProfileMenu({ user }) {
   const pathname = usePathname();

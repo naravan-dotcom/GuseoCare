@@ -19,6 +19,7 @@ export default function ConfirmModal({
   message,
   confirmText = 'Ya, Hapus',
   cancelText = 'Batal',
+  loadingText = 'Menghapus...',
   loading = false,
   onConfirm,
   onCancel,
@@ -48,7 +49,7 @@ export default function ConfirmModal({
               onConfirm?.();
             }}
           >
-            {loading ? 'Menghapus...' : confirmText}
+            {loading ? loadingText : confirmText}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

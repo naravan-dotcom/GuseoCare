@@ -2,21 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { getInitials } from '@/lib/format';
 import { dashboardPathFor } from '@/lib/roles';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-
-function getInitials(name = '') {
-  const cleaned = name
-    .replace(/^(dr\.?|drg\.?|prof\.?)\s+/i, '')
-    .split(',')[0]
-    .trim();
-  const parts = cleaned.split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'DR';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-}
 
 export default function DoctorCard({ doctor, isLoggedIn, userRole }) {
   const [imgError, setImgError] = useState(false);
@@ -42,7 +32,7 @@ export default function DoctorCard({ doctor, isLoggedIn, userRole }) {
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-teal-50 text-sm font-bold text-teal-700">
-                {getInitials(doctor.name)}
+                {getInitials(doctor.name, { stripTitle: true })}
               </div>
             )}
           </div>
