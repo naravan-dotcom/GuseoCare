@@ -220,6 +220,21 @@ Tanggal janji temu dihitung relatif terhadap tanggal seed dijalankan, sehingga j
 
 ## Panduan Instalasi & Menjalankan Proyek
 
+### Ringkasan Cepat
+
+```bash
+git clone https://github.com/aliefnarfan/GuseoCare.git
+cd GuseoCare
+npm install
+createdb -U postgres guseocare
+cp .env.example .env.local
+# edit .env.local: isi DATABASE_URL dan AUTH_SECRET
+npm run db:setup
+npm run dev
+```
+
+> `npm install` hanya memasang dependensi; data demo baru dimasukkan oleh `npm run db:setup`.
+
 ### 1. Prasyarat
 
 * **Node.js** v20.9+ (syarat Next.js 16)
@@ -241,6 +256,12 @@ Salin `.env.example` menjadi `.env.local`, lalu sesuaikan kredensial PostgreSQL 
 cp .env.example .env.local
 ```
 
+Di PowerShell, perintah di atas dapat ditulis:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
 Contoh isi `.env.local`:
 
 ```env
@@ -252,7 +273,15 @@ AUTH_SECRET=rahasia_nextauth_yang_panjang_dan_aman
 
 ### 4. Inisialisasi Database & Seeding Data Awal
 
-Buat database kosong di PostgreSQL terlebih dahulu (misalnya `guseocare`), lalu jalankan satu perintah berikut:
+Buat database kosong di PostgreSQL terlebih dahulu (misalnya `guseocare`):
+
+```bash
+createdb -U postgres guseocare
+```
+
+> Jika `createdb` tidak tersedia di PATH, gunakan pgAdmin (*Create → Database*) atau jalankan dari folder instalasi PostgreSQL, misalnya `"C:\Program Files\PostgreSQL\16\bin\createdb.exe" -U postgres guseocare`.
+
+Setelah database dibuat, jalankan satu perintah berikut:
 
 ```bash
 npm run db:setup
