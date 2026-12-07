@@ -28,7 +28,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (isLoginBlocked(email).blocked) return null;
 
         const result = await pool.query(
-          `SELECT user_id, name, email, role, password, created_at
+          `SELECT user_id, name, email, role, password, token_version, created_at
            FROM users
            WHERE LOWER(email) = $1`,
           [email]
@@ -54,6 +54,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.name,
           email: user.email,
           role: user.role,
+          token_version: user.token_version,
         };
       },
     }),

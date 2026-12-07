@@ -156,10 +156,18 @@ export async function updateUser(userId, input) {
        SET name = $1,
            email = $2,
            role = $3,
-           password = COALESCE($4, password)
+           password = COALESCE($4, password),
+           token_version = token_version + $6
        WHERE user_id = $5
        RETURNING user_id, name, email, role, created_at`,
-      [name.trim(), email.trim().toLowerCase(), role, hashedPassword, userId]
+      [
+        name.trim(),
+        email.trim().toLowerCase(),
+        role,
+        hashedPassword,
+        userId,
+        hashedPassword ? 1 : 0,
+      ]
     );
 
     if (updateRes.rows.length === 0) {

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { signOut } from 'next-auth/react';
 import Navbar from '@/components/Navbar';
 import { MIN_PASSWORD_LENGTH } from '@/lib/constants';
 import { formatDateID } from '@/lib/format';
@@ -140,8 +141,12 @@ export default function ProfilePage({ initialProfile }) {
       setConfirmPassword('');
       setPasswordFeedback({
         type: 'success',
-        message: data.message || 'Kata sandi berhasil diperbarui.',
+        message:
+          'Kata sandi berhasil diperbarui. Silakan masuk kembali dengan kata sandi baru.',
       });
+
+      // Semua sesi lama sudah tidak valid, jadi paksa login ulang.
+      await signOut({ callbackUrl: '/login' });
     } catch {
       setPasswordFeedback({
         type: 'error',

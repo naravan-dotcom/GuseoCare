@@ -13,13 +13,21 @@ export const getCurrentUser = cache(async () => {
   if (!userId) return null;
 
   const result = await pool.query(
-    `SELECT user_id, name, email, role, created_at
+    `SELECT user_id, name, email, role, token_version, created_at
      FROM users
      WHERE user_id = $1`,
     [userId]
   );
+  const user = result.rows[0];
 
-  return result.rows[0] || null;
+  if (!user) return null;
+
+  // Ganti password menaikkan token_version sehingga sesi lama otomatis
+  // dianggap tidak valid meskipun cookie JWT-nya masih bertanda tangan sah.
+  const tokenVersion = Number(session?.user?.token_version ?? 0);
+  if (Number(user.token_version) !== tokenVersion) return null;
+
+  return user;
 });
 
 export async function requirePageUser(roleOrRoles) {

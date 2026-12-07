@@ -35,9 +35,11 @@ export async function changePassword(userId, oldPassword, newPassword) {
     }
 
     const hashedNewPassword = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-    await client.query('UPDATE users SET password = $1 WHERE user_id = $2', [
-      hashedNewPassword,
-      userId,
-    ]);
+    await client.query(
+      `UPDATE users
+       SET password = $1, token_version = token_version + 1
+       WHERE user_id = $2`,
+      [hashedNewPassword, userId]
+    );
   });
 }

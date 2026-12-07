@@ -19,6 +19,7 @@ const authConfig = {
       if (user) {
         token.user_id = user.user_id;
         token.role = user.role;
+        token.token_version = user.token_version ?? 0;
       }
       return token;
     },
@@ -26,6 +27,7 @@ const authConfig = {
       if (session.user) {
         session.user.user_id = token.user_id;
         session.user.role = token.role;
+        session.user.token_version = token.token_version ?? 0;
       }
       return session;
     },

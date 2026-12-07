@@ -31,3 +31,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_appointments_active_slot
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_schedules_slot
   ON schedules(doctor_id, day, start_time);
+
+-- Versi token sesi: dinaikkan setiap password berubah agar JWT lama
+-- otomatis tidak berlaku meskipun cookie-nya masih bertanda tangan sah.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
