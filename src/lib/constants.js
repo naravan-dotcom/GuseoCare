@@ -4,7 +4,6 @@ export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 export const BCRYPT_ROUNDS = 10;
 export const PAGE_SIZE = 10;
 export const DEFAULT_SCHEDULE_DURATION = 30;
-export const LOGIN_PATH = '/login';
 
 export const PRACTICE_DAYS = Object.freeze([
   'Senin',
