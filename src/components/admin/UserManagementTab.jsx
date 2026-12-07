@@ -414,7 +414,9 @@ export default function UserManagementTab({
               {editingUser ? 'Edit Pengguna' : 'Tambah Pengguna Baru'}
             </DialogTitle>
             <DialogDescription>
-              Isi data akun, tentukan peran, dan lengkapi data dokter bila diperlukan.
+              {editingUser
+                ? 'Perbarui data akun pengguna.'
+                : 'Isi data akun dan tentukan peran. Akun admin tidak dapat dibuat dari panel ini.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -454,16 +456,26 @@ export default function UserManagementTab({
                 <Label htmlFor="user-role" className="text-sm font-medium text-slate-700">
                   Peran <span className="text-rose-600">*</span>
                 </Label>
-                <Select value={role} onValueChange={setRole}>
+                <Select value={role} onValueChange={setRole} disabled={editingUser?.role === 'admin'}>
                   <SelectTrigger id="user-role" className="h-10 w-full rounded-xl px-3.5 text-sm">
                     <SelectValue placeholder="Pilih peran" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="pasien">Pasien</SelectItem>
-                    <SelectItem value="dokter">Dokter</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                    {editingUser?.role === 'admin' ? (
+                      <SelectItem value="admin">Admin</SelectItem>
+                    ) : (
+                      <>
+                        <SelectItem value="pasien">Pasien</SelectItem>
+                        <SelectItem value="dokter">Dokter</SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
+                {editingUser?.role === 'admin' && (
+                  <p className="text-[11px] leading-tight text-slate-500">
+                    Peran admin tidak dapat diubah dari panel ini.
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">

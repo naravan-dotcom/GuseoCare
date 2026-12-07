@@ -81,9 +81,13 @@ export async function createUser(input) {
   }
 
   if (!ROLE_VALUES.includes(role)) {
+    throw new ApiError('Peran tidak valid. Pilih: dokter atau pasien.', 400);
+  }
+
+  if (role === ROLES.ADMIN) {
     throw new ApiError(
-      'Peran tidak valid. Pilih: admin, dokter, atau pasien.',
-      400
+      'Akun admin tidak dapat dibuat dari panel pengguna.',
+      403
     );
   }
 
@@ -151,6 +155,31 @@ export async function updateUser(userId, input) {
     : null;
 
   const updatedUser = await withTransaction(async (client) => {
+    const currentRes = await client.query(
+      'SELECT role FROM users WHERE user_id = $1',
+      [userId]
+    );
+
+    if (currentRes.rows.length === 0) {
+      throw new ApiError('Pengguna tidak ditemukan.', 404);
+    }
+
+    const currentRole = currentRes.rows[0].role;
+
+    if (currentRole === ROLES.ADMIN && role !== ROLES.ADMIN) {
+      throw new ApiError(
+        'Peran akun admin tidak dapat diubah dari panel pengguna.',
+        403
+      );
+    }
+
+    if (currentRole !== ROLES.ADMIN && role === ROLES.ADMIN) {
+      throw new ApiError(
+        'Akun tidak dapat diubah menjadi admin dari panel pengguna.',
+        403
+      );
+    }
+
     const updateRes = await client.query(
       `UPDATE users
        SET name = $1,
