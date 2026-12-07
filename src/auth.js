@@ -5,6 +5,11 @@ import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db';
 import authConfig from '@/auth.config';
+import {
+  clearLoginFailures,
+  isLoginBlocked,
+  recordLoginFailure,
+} from '@/lib/auth/loginRateLimit';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -20,6 +25,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (!email || !password) return null;
 
+        if (isLoginBlocked(email).blocked) return null;
+
         const result = await pool.query(
           `SELECT user_id, name, email, role, password, created_at
            FROM users
@@ -28,10 +35,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
         const user = result.rows[0];
 
-        if (!user) return null;
+        if (!user) {
+          recordLoginFailure(email);
+          return null;
+        }
 
         const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return null;
+        if (!isMatch) {
+          recordLoginFailure(email);
+          return null;
+        }
+
+        clearLoginFailures(email);
 
         return {
           id: String(user.user_id),
