@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
+import { MIN_PASSWORD_LENGTH } from '@/lib/constants';
 import { formatDateID } from '@/lib/format';
 import { dashboardPathFor } from '@/lib/roles';
 import { updateProfileAction } from './action';
@@ -100,10 +101,10 @@ export default function ProfilePage({ initialProfile }) {
       });
       return;
     }
-    if (newPassword.length < 6) {
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
       setPasswordFeedback({
         type: 'error',
-        message: 'Kata sandi baru minimal 6 karakter.',
+        message: `Kata sandi baru minimal ${MIN_PASSWORD_LENGTH} karakter.`,
       });
       return;
     }
@@ -315,10 +316,10 @@ export default function ProfilePage({ initialProfile }) {
                   id="new-password"
                   type="password"
                   required
-                  minLength={6}
+                  minLength={MIN_PASSWORD_LENGTH}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
+                  placeholder={`Minimal ${MIN_PASSWORD_LENGTH} karakter`}
                   className="h-10 rounded-xl px-3.5 text-sm"
                 />
               </div>
@@ -332,7 +333,7 @@ export default function ProfilePage({ initialProfile }) {
                   id="confirm-password"
                   type="password"
                   required
-                  minLength={6}
+                  minLength={MIN_PASSWORD_LENGTH}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="h-10 rounded-xl px-3.5 text-sm"

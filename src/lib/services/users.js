@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db';
 import { ApiError } from '@/lib/api/response';
-import { BCRYPT_ROUNDS } from '@/lib/constants';
+import { BCRYPT_ROUNDS, MIN_PASSWORD_LENGTH } from '@/lib/constants';
 import { withTransaction } from '@/lib/db/transaction';
 import { ROLES, ROLE_VALUES } from '@/lib/roles';
 
@@ -15,6 +15,13 @@ export async function registerPatient(input) {
 
   if (!name || !email || !password) {
     throw new ApiError('Nama, email, dan password wajib diisi.', 400);
+  }
+
+  if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+    throw new ApiError(
+      `Password minimal ${MIN_PASSWORD_LENGTH} karakter.`,
+      400
+    );
   }
 
   const existing = await pool.query(
@@ -64,6 +71,15 @@ export async function createUser(input) {
     throw new ApiError('Nama, email, password, dan peran wajib diisi.', 400);
   }
 
+  const trimmedPassword = password.trim();
+
+  if (trimmedPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new ApiError(
+      `Password minimal ${MIN_PASSWORD_LENGTH} karakter.`,
+      400
+    );
+  }
+
   if (!ROLE_VALUES.includes(role)) {
     throw new ApiError(
       'Peran tidak valid. Pilih: admin, dokter, atau pasien.',
@@ -78,7 +94,7 @@ export async function createUser(input) {
     );
   }
 
-  const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
+  const hashedPassword = await bcrypt.hash(trimmedPassword, BCRYPT_ROUNDS);
   const newUser = await withTransaction(async (client) => {
     const userRes = await client.query(
       `INSERT INTO users (name, email, password, role)
@@ -121,8 +137,17 @@ export async function updateUser(userId, input) {
     throw new ApiError('Poliklinik wajib dipilih untuk peran Dokter.', 400);
   }
 
-  const hashedPassword = password?.trim()
-    ? await bcrypt.hash(password.trim(), BCRYPT_ROUNDS)
+  const trimmedPassword = password?.trim() || '';
+
+  if (trimmedPassword && trimmedPassword.length < MIN_PASSWORD_LENGTH) {
+    throw new ApiError(
+      `Password minimal ${MIN_PASSWORD_LENGTH} karakter.`,
+      400
+    );
+  }
+
+  const hashedPassword = trimmedPassword
+    ? await bcrypt.hash(trimmedPassword, BCRYPT_ROUNDS)
     : null;
 
   const updatedUser = await withTransaction(async (client) => {

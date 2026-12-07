@@ -477,7 +477,7 @@ export default function UserManagementTab({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={
-                    editingUser ? 'Kosongkan jika tetap' : 'Min. 6 karakter'
+                    editingUser ? 'Kosongkan jika tetap' : 'Min. 8 karakter'
                   }
                   className="h-10 rounded-xl px-3.5 text-sm"
                 />
