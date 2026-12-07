@@ -197,7 +197,7 @@ GuseoCare/
 
 ### 1. Prasyarat
 
-* **Node.js** v18+
+* **Node.js** v20.9+ (syarat Next.js 16)
 * **PostgreSQL** v14+
 
 ### 2. Clone Repository & Install Dependensi
