@@ -75,7 +75,8 @@ Aplikasi ini mengintegrasikan alur pelayanan rumah sakit secara menyeluruh mulai
 GuseoCare/
 ├── database/
 │   ├── schema.sql                          # Skema DDL lengkap (termasuk token_version)
-│   ├── seed.js                             # Seeding data awal & akun demo (bcrypt)
+│   ├── setup.mjs                           # Buat tabel (jika belum ada) + seed data demo
+│   ├── seed.mjs                            # Seeding akun, jadwal, janji temu, rekam medis, resep
 │   └── migrations/
 │       └── 001_align_schema.sql            # Penyesuaian skema untuk database lama
 │
@@ -193,6 +194,30 @@ GuseoCare/
 | `prescriptions` | Header resep obat yang terhubung ke rekam medis dengan status (`menunggu diproses`, `siap diambil`, `sudah diambil`). |
 | `prescription_items` | Rincian item obat dan kuantitas pada setiap resep. |
 
+## Data Demo
+
+Seed menyediakan data yang siap dipakai untuk mencoba seluruh alur aplikasi:
+
+| Data | Jumlah | Keterangan |
+| ----- | ----- | ----- |
+| Pengguna | 16 | 1 admin, 11 dokter, 4 pasien |
+| Poliklinik | 3 | Bedah Umum, Penyakit Dalam, Umum |
+| Jadwal praktik | 44 | 4 slot 30 menit per dokter, tersebar Senin–Sabtu |
+| Janji temu | 11 | Mencakup `pending`, `approved`, `done`, `rejected`, dan `cancelled` |
+| Rekam medis | 4 | Diagnosis, tindakan, dan catatan dokter |
+| Resep | 3 | Status `menunggu diproses`, `siap diambil`, dan `sudah diambil` |
+| Obat | 6 | Termasuk kategori `biasa` dan `keras` beserta stok awal |
+
+Akun demo (password di-hash dengan bcrypt):
+
+| Peran | Email | Password |
+| ----- | ----- | ----- |
+| Admin | `agus@guseocare.id` | `admin123` |
+| Dokter | `bambang@guseocare.id` (dan 10 dokter lain) | `dokter123` |
+| Pasien | `cecep@guseocare.id`, `ucok@guseocare.id`, `rina@guseocare.id`, `jaka@guseocare.id` | `pasien123` |
+
+Tanggal janji temu dihitung relatif terhadap tanggal seed dijalankan, sehingga jadwal `pending`/`approved` selalu berada di masa depan dan data `done` di masa lalu. Seed bersifat idempotent: aman dijalankan berulang tanpa menggandakan data.
+
 ## Panduan Instalasi & Menjalankan Proyek
 
 ### 1. Prasyarat
@@ -227,7 +252,24 @@ AUTH_SECRET=rahasia_nextauth_yang_panjang_dan_aman
 
 ### 4. Inisialisasi Database & Seeding Data Awal
 
-Buat database baru di PostgreSQL (misalnya `guseocare`), lalu jalankan skema dan seed:
+Buat database kosong di PostgreSQL terlebih dahulu (misalnya `guseocare`), lalu jalankan satu perintah berikut:
+
+```bash
+npm run db:setup
+```
+
+Perintah ini akan:
+
+1. Membuat seluruh tabel dari `database/schema.sql` jika belum ada.
+2. Mengisi data demo (akun, jadwal, janji temu, rekam medis, resep, dan obat).
+
+Jika tabel sudah ada dan hanya ingin mengisi/menyegarkan data demo, gunakan:
+
+```bash
+npm run seed
+```
+
+Alternatif manual:
 
 ```bash
 psql -U postgres -d guseocare -f database/schema.sql
@@ -240,7 +282,7 @@ npm run seed
 > psql -U postgres -d guseocare -f database/migrations/001_align_schema.sql
 > ```
 
-> Skrip `npm run seed` membaca variabel dari `.env.local` melalui `node --env-file=.env.local`.
+> Kedua skrip membaca variabel dari `.env.local` melalui `node --env-file=.env.local`.
 
 ### 5. Jalankan Aplikasi
 
