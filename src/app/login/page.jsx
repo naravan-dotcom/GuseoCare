@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getSession, signIn } from 'next-auth/react';
@@ -13,15 +13,65 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+const LOGIN_LOCK_KEY = 'guseocare:login-lock';
+
+function formatCountdown(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [lockedUntil, setLockedUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    try {
+      const stored = Number(window.localStorage.getItem(LOGIN_LOCK_KEY) || 0);
+      if (stored > Date.now()) {
+        setLockedUntil(stored);
+        setNow(Date.now());
+      } else if (stored) {
+        window.localStorage.removeItem(LOGIN_LOCK_KEY);
+      }
+    } catch {
+      // localStorage tidak tersedia, abaikan.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!lockedUntil) return undefined;
+
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [lockedUntil]);
+
+  const isLocked = lockedUntil > now;
+  const remainingSeconds = isLocked
+    ? Math.max(1, Math.ceil((lockedUntil - now) / 1000))
+    : 0;
+
+  useEffect(() => {
+    if (!lockedUntil || lockedUntil > now) return;
+
+    setLockedUntil(0);
+    setError('');
+    try {
+      window.localStorage.removeItem(LOGIN_LOCK_KEY);
+    } catch {
+      // localStorage tidak tersedia, abaikan.
+    }
+  }, [lockedUntil, now]);
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (isLocked) return;
+
     setError('');
     setLoading(true);
 
@@ -34,10 +84,15 @@ export default function LoginPage() {
 
       if (result?.error) {
         if (result.code === 'rate_limited') {
-          const minutes = Math.ceil(LOGIN_WINDOW_MS / 60000);
-          setError(
-            `Terlalu banyak percobaan login gagal. Coba lagi dalam ${minutes} menit.`
-          );
+          const until = Date.now() + LOGIN_WINDOW_MS;
+          setLockedUntil(until);
+          setNow(Date.now());
+          setPassword('');
+          try {
+            window.localStorage.setItem(LOGIN_LOCK_KEY, String(until));
+          } catch {
+            // localStorage tidak tersedia, abaikan.
+          }
         } else {
           setError('Email atau password salah.');
         }
@@ -88,14 +143,16 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {error && (
+          {(isLocked || error) && (
             <Alert
               variant="destructive"
               className="mb-4 border-rose-200 bg-rose-50 text-rose-800"
             >
               <CircleAlert />
               <AlertDescription className="text-rose-800">
-                {error}
+                {isLocked
+                  ? `Terlalu banyak percobaan login gagal. Form dikunci, coba lagi dalam ${formatCountdown(remainingSeconds)}.`
+                  : error}
               </AlertDescription>
             </Alert>
           )}
@@ -109,6 +166,7 @@ export default function LoginPage() {
                 id="email"
                 type="email"
                 required
+                disabled={isLocked}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@guseocare.id"
@@ -127,6 +185,7 @@ export default function LoginPage() {
                 id="password"
                 type="password"
                 required
+                disabled={isLocked}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -136,10 +195,14 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || isLocked}
               className="h-11 w-full rounded-xl text-sm font-semibold"
             >
-              {loading ? 'Memverifikasi...' : 'Masuk'}
+              {isLocked
+                ? `Terkunci (${formatCountdown(remainingSeconds)})`
+                : loading
+                  ? 'Memverifikasi...'
+                  : 'Masuk'}
             </Button>
           </form>
 

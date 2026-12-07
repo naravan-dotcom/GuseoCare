@@ -11,6 +11,19 @@ import {
   recordLoginFailure,
 } from '@/lib/auth/loginRateLimit';
 
+function rateLimitError() {
+  const error = new CredentialsSignin();
+  error.code = 'rate_limited';
+  return error;
+}
+
+function registerFailedLogin(email) {
+  recordLoginFailure(email);
+  if (isLoginBlocked(email).blocked) {
+    throw rateLimitError();
+  }
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
@@ -26,9 +39,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!email || !password) return null;
 
         if (isLoginBlocked(email).blocked) {
-          const error = new CredentialsSignin();
-          error.code = 'rate_limited';
-          throw error;
+          throw rateLimitError();
         }
 
         const result = await pool.query(
@@ -40,13 +51,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const user = result.rows[0];
 
         if (!user) {
-          recordLoginFailure(email);
+          registerFailedLogin(email);
           return null;
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-          recordLoginFailure(email);
+          registerFailedLogin(email);
           return null;
         }
 
