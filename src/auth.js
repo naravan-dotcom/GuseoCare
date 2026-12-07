@@ -1,6 +1,6 @@
 import 'server-only';
 
-import NextAuth from 'next-auth';
+import NextAuth, { CredentialsSignin } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db';
@@ -25,7 +25,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (!email || !password) return null;
 
-        if (isLoginBlocked(email).blocked) return null;
+        if (isLoginBlocked(email).blocked) {
+          const error = new CredentialsSignin();
+          error.code = 'rate_limited';
+          throw error;
+        }
 
         const result = await pool.query(
           `SELECT user_id, name, email, role, password, token_version, created_at

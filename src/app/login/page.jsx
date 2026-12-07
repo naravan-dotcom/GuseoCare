@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getSession, signIn } from 'next-auth/react';
 import { CircleAlert } from 'lucide-react';
+import { LOGIN_WINDOW_MS } from '@/lib/constants';
 import { dashboardPathFor } from '@/lib/roles';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,14 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError('Email atau password salah.');
+        if (result.code === 'rate_limited') {
+          const minutes = Math.ceil(LOGIN_WINDOW_MS / 60000);
+          setError(
+            `Terlalu banyak percobaan login gagal. Coba lagi dalam ${minutes} menit.`
+          );
+        } else {
+          setError('Email atau password salah.');
+        }
         setLoading(false);
         return;
       }
