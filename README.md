@@ -375,8 +375,8 @@ Route handler API hanya disisakan untuk kebutuhan autentikasi.
 
 | Nama | NIM |
 | --- | --- |
-| Ahmad Panrita Ilmi | H071251060 |
-| Ahmad Alfaridzi | H071251052 |
+| Ahmad Panrita | H071251060 |
+| Ilmi Ahmad Alfaridzi | H071251052 |
 | Muh. Alief Nur Afanni Arfan | H071251031 |
 | Riskia Nur Azizah Ismail | H071251086 |
 | Salwa Ainiyyah | H071251032 |
