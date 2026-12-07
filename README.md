@@ -373,8 +373,10 @@ Route handler API hanya disisakan untuk kebutuhan autentikasi.
 
 ## Identitas Pengembang
 
-* **Nama:** Muh. Alief Nur Afanni Arfan
-* **NIM:** H071251031
-* **Program Studi:** Sistem Informasi
-* **Institusi:** Universitas Hasanuddin
-* **GitHub:** [@aliefnarfan](https://github.com/aliefnarfan)
+| Nama | NIM |
+| --- | --- |
+| Ahmad Panrita Ilmi | H071251060 |
+| Ahmad Alfaridzi | H071251052 |
+| Muh. Alief Nur Afanni Arfan | H071251031 |
+| Riskia Nur Azizah Ismail | H071251086 |
+| Salwa Ainiyyah | H071251032 |
