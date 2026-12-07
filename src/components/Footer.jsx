@@ -20,7 +20,7 @@ export default function Footer() {
                   GuseoCare
                 </span>
                 <span className="block text-[11px] font-medium tracking-wider text-slate-300">
-                  RS Pendidikan Universitas Guseo
+                  Klinik Pendidikan Universitas Guseo
                 </span>
               </div>
             </Link>
@@ -83,7 +83,7 @@ export default function Footer() {
         {/* Garis Pemisah & Copyright */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-teal-700 pt-6 text-xs text-teal-100 sm:flex-row">
           <p>
-            Copyright &copy; {new Date().getFullYear()} GuseoCare - RS
+            Copyright &copy; {new Date().getFullYear()} GuseoCare - Klinik
             Pendidikan Universitas Guseo.
           </p>
           <p>Syarat & Ketentuan | Kebijakan Privasi</p>

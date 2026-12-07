@@ -38,7 +38,7 @@ export default function Navbar({ user }) {
               </span>
             </span>
             <span className="mt-0.5 block text-[11px] font-medium tracking-wide text-slate-600">
-              RS Pendidikan Universitas Guseo
+              Klinik Pendidikan Universitas Guseo
             </span>
           </div>
         </Link>

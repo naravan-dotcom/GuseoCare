@@ -461,13 +461,13 @@ export async function seed() {
         name: 'dr. Siti Jomblo, Sp.PD',
         email: 'siti@guseocare.id',
         poli: 'Poli Penyakit Dalam',
-        bio: 'Dokter Spesialis Penyakit Dalam RS Universitas Guseo.',
+        bio: 'Dokter Spesialis Penyakit Dalam Klinik Universitas Guseo.',
       },
       {
         name: 'dr. Budi Petir',
         email: 'budi@guseocare.id',
         poli: 'Poli Umum',
-        bio: 'Direktur Rumah Sakit Universitas Guseo (Cabang Seonam) & Dokter Konsultan.',
+        bio: 'Direktur Klinik Universitas Guseo (Cabang Seonam) & Dokter Konsultan.',
       },
       {
         name: 'Prof. dr. Joko Sandi',

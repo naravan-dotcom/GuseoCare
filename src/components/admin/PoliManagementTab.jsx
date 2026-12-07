@@ -128,7 +128,7 @@ export default function PoliManagementTab({ polis, onRefresh }) {
             Manajemen Unit Poliklinik
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Tambah, ubah, atau hapus unit layanan poliklinik RS Pendidikan
+            Tambah, ubah, atau hapus unit layanan poliklinik di Klinik Pendidikan
             Universitas Guseo.
           </p>
         </div>

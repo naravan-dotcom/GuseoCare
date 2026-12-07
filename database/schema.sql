@@ -1,5 +1,5 @@
 -- ============================================================================
--- GuseoCare - SIMRS Universitas Guseo
+-- GuseoCare - SIMK Universitas Guseo
 -- Skema Database PostgreSQL (Terverifikasi & Sinkron dengan API Routes)
 -- ============================================================================
 

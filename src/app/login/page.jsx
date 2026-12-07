@@ -112,9 +112,9 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-900 px-4 py-12">
-      {/* Background Foto Rumah Sakit Blur */}
+      {/* Background Foto Klinik Blur */}
       <img
-        src="/hospital-bg.webp"
+        src="/clinic-bg.webp"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 h-full w-full scale-105 object-cover blur-sm"
@@ -139,7 +139,7 @@ export default function LoginPage() {
               Masuk ke GuseoCare
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Portal Pasien, Dokter &amp; Administrasi RS Universitas Guseo
+              Portal Pasien, Dokter &amp; Administrasi Klinik Universitas Guseo
             </p>
           </div>
 

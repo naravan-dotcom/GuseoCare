@@ -1,14 +1,14 @@
-# GuseoCare — Hospital Management Information System
+# GuseoCare — Clinic Management Information System
 
-**GuseoCare** adalah aplikasi web **Sistem Informasi Manajemen Rumah Sakit (SIMRS)** *full-stack* untuk **RS Pendidikan Universitas Guseo** yang dibangun menggunakan **Next.js (App Router)**, **PostgreSQL**, dan **Tailwind CSS**.
+**GuseoCare** adalah aplikasi web **Sistem Informasi Manajemen Klinik (SIMK)** *full-stack* untuk **Klinik Pendidikan Universitas Guseo** yang dibangun menggunakan **Next.js (App Router)**, **PostgreSQL**, dan **Tailwind CSS**.
 
-Aplikasi ini mengintegrasikan alur pelayanan rumah sakit secara menyeluruh mulai dari direktori publik dokter & poliklinik, pendaftaran janji temu pasien, konfirmasi & pemeriksaan klinis oleh dokter, penerbitan rekam medis & resep elektronik, pencetakan dokumen PDF, hingga manajemen farmasi, administrasi, serta analitik operasional rumah sakit.
+Aplikasi ini mengintegrasikan alur pelayanan klinik secara menyeluruh mulai dari direktori publik dokter & poliklinik, pendaftaran janji temu pasien, konfirmasi & pemeriksaan klinis oleh dokter, penerbitan rekam medis & resep elektronik, pencetakan dokumen PDF, hingga manajemen farmasi, administrasi, serta analitik operasional klinik.
 
 ## Fitur Utama
 
 ### 1. Portal Publik & Mode Tamu (*Continue as Guest*)
 
-* **Halaman Beranda RS Pendidikan Universitas Guseo** dengan informasi layanan unggulan, unit poliklinik, dan kontak rumah sakit.
+* **Halaman Beranda Klinik Pendidikan Universitas Guseo** dengan informasi layanan unggulan, unit poliklinik, dan kontak klinik.
 * **Direktori Dokter Interaktif** lengkap dengan spesialisasi poliklinik, bio singkat, dan jadwal praktik.
 * Akses **"Lanjutkan sebagai Tamu"** langsung dari halaman login tanpa harus mendaftar terlebih dahulu.
 * Admin dan dokter yang membuka halaman publik (`/` atau `/daftardokter`) otomatis diarahkan ke dashboard sesuai perannya.
@@ -24,7 +24,7 @@ Aplikasi ini mengintegrasikan alur pelayanan rumah sakit secara menyeluruh mulai
 
 * **Pendaftaran Janji Temu (Booking)** dengan validasi kecocokan hari praktik dokter, pencegahan bentrok slot, dan ringkasan jadwal *sticky*.
 * **Manajemen Jadwal & Status**: filter status (*Aktif* / *Selesai & Batal*), ubah jadwal (*Reschedule*), serta pembatalan mandiri untuk janji yang masih `pending`.
-* **Riwayat Rekam Medis & Resep Obat**: melihat hasil diagnosis, tindakan klinis, anjuran dokter, status penyiapan resep farmasi, serta tombol **Cetak / Unduh PDF** berkop resmi rumah sakit.
+* **Riwayat Rekam Medis & Resep Obat**: melihat hasil diagnosis, tindakan klinis, anjuran dokter, status penyiapan resep farmasi, serta tombol **Cetak / Unduh PDF** berkop resmi klinik.
 
 ### 4. Dashboard Dokter (`/dashboard/dokter`)
 
@@ -47,7 +47,7 @@ Aplikasi ini mengintegrasikan alur pelayanan rumah sakit secara menyeluruh mulai
 * **Laporan & Analitik (Admin)**: laporan jumlah pasien per poliklinik, kinerja dokter, dan statistik penggunaan obat secara *real-time*.
 * **Filter & Sorting Nama Pengguna / Dokter** (A–Z, Z–A, Registrasi Terbaru) di Dashboard Admin.
 * **Filter & Sorting Nama & Stok Obat** (A–Z, Z–A, Stok Terendah/Tertinggi, Status Stok) di Dashboard Admin.
-* **Cetak / Ekspor Rekam Medis & Resep ke PDF** berkop resmi RS Pendidikan Universitas Guseo untuk Pasien dan Dokter.
+* **Cetak / Ekspor Rekam Medis & Resep ke PDF** berkop resmi Klinik Pendidikan Universitas Guseo untuk Pasien dan Dokter.
 
 ## Keamanan
 
@@ -83,7 +83,7 @@ GuseoCare/
 ├── public/                                 # Aset statis publik
 │   ├── doctors/                            # Foto profil dokter
 │   ├── guseocare-logo.png                  # Logo dan favicon resmi GuseoCare
-│   └── hospital-bg.webp                    # Latar halaman beranda & autentikasi
+│   └── clinic-bg.webp                       # Latar halaman beranda & autentikasi
 │
 ├── src/
 │   ├── app/                                # Next.js App Router
@@ -185,7 +185,7 @@ GuseoCare/
 | Tabel | Deskripsi |
 | ----- | ----- |
 | `users` | Akun `admin`, `dokter`, dan `pasien` beserta password ter-hash dan `token_version` untuk invalidasi sesi. |
-| `polis` | Daftar unit poliklinik rumah sakit. |
+| `polis` | Daftar unit poliklinik yang tersedia di klinik. |
 | `doctor_profiles` | Profil tambahan dokter (`poli_id`, `bio`) yang terhubung ke `users` dan `polis` (`ON DELETE RESTRICT`). |
 | `schedules` | Slot jadwal praktik dokter berdurasi tetap 30 menit per hari. |
 | `appointments` | Data janji temu pasien, keluhan, status (`pending`, `approved`, `done`, `rejected`, `cancelled`), dan alasan penolakan. |

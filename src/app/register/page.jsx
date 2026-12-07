@@ -46,9 +46,9 @@ export default function RegisterPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-900 px-4 py-12">
-      {/* Background Foto Rumah Sakit Blur */}
+      {/* Background Foto Klinik Blur */}
       <img
-        src="/hospital-bg.webp"
+        src="/clinic-bg.webp"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 h-full w-full scale-105 object-cover blur-sm"

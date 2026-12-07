@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Daftar Dokter',
   description:
-    'Direktori lengkap dokter spesialis dan dokter umum RS Pendidikan Universitas Guseo beserta jadwal praktik dan polikliniknya.',
+    'Direktori lengkap dokter spesialis dan dokter umum Klinik Pendidikan Universitas Guseo beserta jadwal praktik dan polikliniknya.',
 };
 
 export default async function DoctorListPage() {

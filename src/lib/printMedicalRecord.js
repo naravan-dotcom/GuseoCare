@@ -253,7 +253,7 @@ export function printMedicalRecordPDF(record, fallback = {}) {
       <img src="${logoUrl}" alt="Logo GuseoCare" />
       <div>
         <div class="brand-title"><span class="guseo">Guseo</span><span class="care">Care</span></div>
-        <div class="brand-sub">RS Pendidikan Universitas Guseo • Sistem Informasi Manajemen Rumah Sakit</div>
+        <div class="brand-sub">Klinik Pendidikan Universitas Guseo • Sistem Informasi Manajemen Klinik</div>
       </div>
     </div>
     <div class="doc-meta">
@@ -302,7 +302,7 @@ export function printMedicalRecordPDF(record, fallback = {}) {
 
   <div class="footer">
     <div class="disclaimer">
-      Dokumen ini diterbitkan secara elektronik melalui sistem GuseoCare RS Pendidikan Universitas Guseo
+      Dokumen ini diterbitkan secara elektronik melalui sistem GuseoCare Klinik Pendidikan Universitas Guseo
       sebagai bukti sah hasil konsultasi medis dan penebusan resep farmasi.
     </div>
     <div class="signature">

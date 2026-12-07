@@ -39,7 +39,7 @@ export default function DoctorCard({ doctor, isLoggedIn, userRole }) {
 
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-slate-400">
-              Kunjungi Rumah Sakit
+              Kunjungi Klinik
             </p>
             <h3 className="mt-0.5 text-base font-bold leading-snug text-slate-900">
               {doctor.name}
@@ -56,7 +56,7 @@ export default function DoctorCard({ doctor, isLoggedIn, userRole }) {
         {/* Garis Pemisah & Info Lokasi + Ketersediaan */}
         <div className="mt-5 border-t border-slate-100 pt-4">
           <p className="text-xs font-medium text-slate-400">
-            RS Pendidikan Universitas Guseo
+            Klinik Pendidikan Universitas Guseo
           </p>
 
           <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5 text-xs">

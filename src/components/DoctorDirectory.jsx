@@ -16,7 +16,7 @@ export default function DoctorDirectory({
   limit = null,
   showSeeAll = false,
   title = 'Tim Dokter & Profesor Klinis',
-  description = 'Jadwal praktik resmi dokter spesialis dan dokter umum RS Universitas Guseo.',
+  description = 'Jadwal praktik resmi dokter spesialis dan dokter umum Klinik Universitas Guseo.',
 }) {
   const [selectedPoli, setSelectedPoli] = useState('Semua');
   const [search, setSearch] = useState('');

@@ -69,7 +69,7 @@ function Brand() {
           <span className="text-teal-600">Care</span>
         </span>
         <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-500">
-          RS Pendidikan Universitas Guseo
+          Klinik Pendidikan Universitas Guseo
         </span>
       </span>
     </Link>

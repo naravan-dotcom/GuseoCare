@@ -21,14 +21,14 @@ export default async function HomePage() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar user={user} />
 
-      {/* Hero Section Full-Viewport dengan Foto Rumah Sakit Blur & Overlay Solid */}
+      {/* Hero Section Full-Viewport dengan Foto Klinik Blur & Overlay Solid */}
       <section
         id="beranda"
         className="relative flex min-h-[calc(100vh-73px)] scroll-mt-20 items-center overflow-hidden bg-slate-900 py-20 text-white"
       >
-        {/* Layer Foto Rumah Sakit Blur */}
+        {/* Layer Foto Klinik Blur */}
         <img
-          src="/hospital-bg.webp"
+          src="/clinic-bg.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full scale-105 object-cover blur-sm"
@@ -39,7 +39,7 @@ export default async function HomePage() {
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="inline-block rounded-md border border-slate-400 bg-slate-700 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-white">
-              Rumah Sakit Pendidikan Universitas Guseo
+              Klinik Pendidikan Universitas Guseo
             </p>
             <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
               Layanan Kesehatan Terpadu & Konsultasi Dokter Spesialis
@@ -78,7 +78,7 @@ export default async function HomePage() {
             Departemen & Poliklinik Spesialis
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            Unit pelayanan klinis utama Rumah Sakit Pendidikan Universitas Guseo.
+            Unit pelayanan klinis utama Klinik Pendidikan Universitas Guseo.
           </p>
         </div>
 
