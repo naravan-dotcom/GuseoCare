@@ -5,12 +5,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import Navbar from '@/components/Navbar';
+import DashboardNav from '@/components/dashboard/DashboardNav';
+import DashboardTopbar from '@/components/dashboard/DashboardTopbar';
 import { MIN_PASSWORD_LENGTH } from '@/lib/constants';
+import { dashboardTabsFor } from '@/lib/dashboardTabs';
 import { formatDateID } from '@/lib/format';
 import { dashboardPathFor } from '@/lib/roles';
 import { updateProfileAction } from './action';
 import FeedbackAlert from '@/components/shared/FeedbackAlert';
 import { Button } from '@/components/ui/button';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import {
   Card,
   CardContent,
@@ -158,11 +162,14 @@ export default function ProfilePage({ initialProfile }) {
   }
 
   const dashboardHref = dashboardPathFor(profile?.role, '/dashboard/pasien');
+  const isStaff = profile?.role === 'admin' || profile?.role === 'dokter';
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Navbar user={profile} />
+  function handleDashboardTab(tabId) {
+    router.push(`${dashboardHref}?tab=${tabId}`);
+  }
 
+  const content = (
+    <>
       <section className="border-b border-slate-800 bg-slate-900 py-10 text-white">
         <div className="mx-auto flex max-w-4xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
           <div>
@@ -356,6 +363,42 @@ export default function ProfilePage({ initialProfile }) {
           </CardContent>
         </Card>
       </main>
+    </>
+  );
+
+  if (isStaff) {
+    const tabs = dashboardTabsFor(profile.role);
+
+    return (
+      <SidebarProvider
+        defaultOpen
+        className="h-svh overflow-hidden bg-slate-50 text-slate-900"
+        style={{ '--sidebar-width': '18rem', '--sidebar-width-icon': '4.5rem' }}
+      >
+        <DashboardNav
+          user={profile}
+          tabs={tabs}
+          activeTab="profile"
+          onTabChange={handleDashboardTab}
+        />
+
+        <SidebarInset className="h-svh min-w-0 overflow-hidden bg-slate-50">
+          <DashboardTopbar
+            tabs={tabs}
+            activeTab="profile"
+            title="Profil Saya"
+          />
+
+          <div className="min-h-0 flex-1 overflow-y-auto">{content}</div>
+        </SidebarInset>
+      </SidebarProvider>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Navbar user={profile} />
+      {content}
     </div>
   );
 }

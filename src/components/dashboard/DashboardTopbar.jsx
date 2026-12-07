@@ -3,7 +3,7 @@
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 
-export default function DashboardTopbar({ tabs, activeTab }) {
+export default function DashboardTopbar({ tabs = [], activeTab, title }) {
   const activeTabData = tabs.find((tab) => tab.id === activeTab);
 
   return (
@@ -11,7 +11,7 @@ export default function DashboardTopbar({ tabs, activeTab }) {
       <SidebarTrigger className="-ml-1" />
       <Separator orientation="vertical" className="mx-1 h-5" />
       <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
-        {activeTabData?.label || 'Dashboard'}
+        {title || activeTabData?.label || 'Dashboard'}
       </p>
     </header>
   );
