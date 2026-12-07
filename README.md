@@ -11,12 +11,14 @@ Aplikasi ini mengintegrasikan alur pelayanan rumah sakit secara menyeluruh mulai
 * **Halaman Beranda RS Pendidikan Universitas Guseo** dengan informasi layanan unggulan, unit poliklinik, dan kontak rumah sakit.
 * **Direktori Dokter Interaktif** lengkap dengan spesialisasi poliklinik, bio singkat, dan jadwal praktik.
 * Akses **"Lanjutkan sebagai Tamu"** langsung dari halaman login tanpa harus mendaftar terlebih dahulu.
+* Admin dan dokter yang membuka halaman publik (`/` atau `/daftardokter`) otomatis diarahkan ke dashboard sesuai perannya.
 
 ### 2. Autentikasi, Otorisasi (RBAC), & Manajemen Profil
 
-* **Role-Based Access Control (RBAC)** melalui **NextAuth (Credentials + JWT)** dan `proxy.js` untuk 3 peran: **Admin**, **Dokter**, dan **Pasien**.
+* **Role-Based Access Control (RBAC)** melalui **NextAuth (Credentials + JWT)** dan `src/proxy.js` untuk 3 peran: **Admin**, **Dokter**, dan **Pasien**.
 * Registrasi mandiri untuk pasien baru serta proteksi rute dashboard sesuai peran.
 * **Halaman Manajemen Profil (`/profile`)**: setiap pengguna dapat memperbarui nama lengkap, email, bio spesialisasi (khusus dokter), serta mengubah kata sandi secara mandiri.
+* Setelah kata sandi diubah, sesi lama otomatis tidak berlaku sehingga pengguna diminta login ulang.
 
 ### 3. Dashboard Pasien (`/dashboard/pasien`)
 
@@ -47,110 +49,141 @@ Aplikasi ini mengintegrasikan alur pelayanan rumah sakit secara menyeluruh mulai
 * **Filter & Sorting Nama & Stok Obat** (A–Z, Z–A, Stok Terendah/Tertinggi, Status Stok) di Dashboard Admin.
 * **Cetak / Ekspor Rekam Medis & Resep ke PDF** berkop resmi RS Pendidikan Universitas Guseo untuk Pasien dan Dokter.
 
+## Keamanan
+
+* **Hash kata sandi** menggunakan `bcryptjs` dengan `BCRYPT_ROUNDS` terpusat di `src/lib/constants.js`.
+* **Validasi panjang kata sandi minimal 8 karakter** diterapkan konsisten pada registrasi, pembuatan pengguna oleh admin, pembaruan pengguna, dan perubahan kata sandi.
+* **Rate limit login** berbasis email: maksimal **5 percobaan gagal per 15 menit**. Setelah batas tercapai, form login dikunci dan server menolak percobaan berikutnya (termasuk kredensial yang benar) sampai jendela waktu berakhir. Implementasi berada di `src/lib/auth/loginRateLimit.js`.
+* **Invalidasi sesi setelah ganti kata sandi** menggunakan kolom `users.token_version`; JWT dengan versi lama ditolak oleh `getCurrentUser`.
+* **Security headers** (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS di produksi) dipasang global melalui `next.config.mjs`.
+* **Proteksi rute berbasis peran** di `src/proxy.js`, ditambah pemeriksaan sesi di setiap Server Action dan API route.
+
+> Catatan: rate limit login disimpan di memori proses server. Konfigurasi ini aman untuk deployment satu instance; untuk beberapa instance/serverless, ganti `Map` di `loginRateLimit.js` dengan Redis atau tabel database.
+
 ## Teknologi yang Digunakan
 
-* **Framework:** Next.js (App Router) & React
-* **Styling:** Tailwind CSS
+* **Framework:** Next.js 16 (App Router) & React 19
+* **Styling:** Tailwind CSS v4 + komponen shadcn/ui
 * **Database:** PostgreSQL (`pg`)
 * **Keamanan & Autentikasi:** NextAuth v5 (Credentials + JWT), `bcryptjs`, Next.js Proxy
-* **Arsitektur Data:** Server Components + Server Actions, dengan *service layer* untuk query & logika bisnis
+* **Arsitektur Data:** Server Components + Server Actions, dengan *service layer* dan *repository layer*
 * **Ekspor Dokumen:** Native Browser Print-to-PDF Template (`src/lib/printMedicalRecord.js`)
 
 ## Struktur Folder Proyek
 
 ```text
 GuseoCare/
-├── database/                               # Skema dan seeding database PostgreSQL
-│   ├── schema.sql                          # Skema DDL struktur tabel, relasi, & indeks
-│   └── seed.js                             # Skrip seeding data awal & akun demo (bcrypt)
+├── database/
+│   ├── schema.sql                          # Skema DDL lengkap (termasuk token_version)
+│   ├── seed.js                             # Seeding data awal & akun demo (bcrypt)
+│   └── migrations/
+│       └── 001_align_schema.sql            # Penyesuaian skema untuk database lama
 │
 ├── public/                                 # Aset statis publik
-│   ├── doctors/                            # Foto profil dokter (3.jpg - 13.jpg & .gitkeep)
+│   ├── doctors/                            # Foto profil dokter
 │   ├── guseocare-logo.png                  # Logo dan favicon resmi GuseoCare
-│   └── hospital-bg.webp                    # Gambar latar belakang halaman beranda & autentikasi
+│   └── hospital-bg.webp                    # Latar halaman beranda & autentikasi
 │
 ├── src/
-│   ├── app/                                # Next.js App Router (Halaman UI & Route Handler Auth)
-│   │   ├── actions/                        # Server Actions (mutasi data)
-│   │   │   ├── appointments.js             # Booking, reschedule, approve/reject/cancel
-│   │   │   ├── medicalRecords.js           # Simpan rekam medis & resep
-│   │   │   ├── medicines.js                # CRUD obat farmasi
-│   │   │   ├── polis.js                    # CRUD poliklinik
-│   │   │   ├── prescriptions.js            # Proses status resep
-│   │   │   ├── profile.js                  # Update profil pengguna
-│   │   │   ├── schedules.js                # CRUD jadwal praktik dokter
-│   │   │   └── users.js                    # CRUD pengguna (Admin)
-│   │   ├── api/                            # Hanya route handler autentikasi
-│   │   │   └── auth/
-│   │   │       ├── [...nextauth]/route.js  # Handler NextAuth (login, logout, session)
-│   │   │       ├── change-password/route.js # PATCH ubah kata sandi pengguna
-│   │   │       └── register/route.js       # POST registrasi akun pasien baru
-│   │   │
-│   │   ├── dashboard/                      # Halaman portal berdasarkan peran (Server Component)
-│   │   │   ├── admin/
-│   │   │   │   ├── AdminDashboard.jsx      # UI dashboard Admin & Instalasi Farmasi
-│   │   │   │   └── page.jsx                # Load data awal di server
-│   │   │   ├── dokter/
-│   │   │   │   ├── DoctorDashboard.jsx     # UI dashboard Praktik Dokter
-│   │   │   │   └── page.jsx                # Load data awal di server
-│   │   │   └── pasien/
-│   │   │       ├── PatientDashboard.jsx    # UI dashboard Layanan Pasien
-│   │   │       └── page.jsx                # Load data awal di server
-│   │   │
-│   │   ├── login/page.jsx                  # Halaman Masuk (Login) & Lanjutkan sebagai Tamu
-│   │   ├── profile/
-│   │   │   ├── ProfilePage.jsx             # UI Manajemen Profil & Ubah Kata Sandi
-│   │   │   └── page.jsx                    # Load profil di server
-│   │   ├── register/page.jsx               # Halaman Pendaftaran Akun Pasien
-│   │   ├── globals.css                     # Konfigurasi CSS global & Tailwind CSS
-│   │   ├── layout.js                       # Root layout aplikasi & metadata HTML
-│   │   └── page.js                         # Halaman utama (Landing Page GuseoCare)
+│   ├── app/                                # Next.js App Router
+│   │   ├── api/auth/
+│   │   │   ├── [...nextauth]/route.js      # Handler NextAuth (login, logout, session)
+│   │   │   ├── change-password/route.js    # PATCH ubah kata sandi
+│   │   │   └── register/route.js           # POST registrasi pasien baru
+│   │   ├── dashboard/
+│   │   │   ├── admin/                      # page.jsx, admin-client.jsx, action.js
+│   │   │   ├── dokter/                     # page.jsx, dokter-client.jsx, action.js
+│   │   │   └── pasien/                     # page.jsx, pasien-client.jsx, action.js
+│   │   ├── login/page.jsx                  # Halaman masuk & lanjut sebagai tamu
+│   │   ├── register/page.jsx               # Pendaftaran akun pasien
+│   │   ├── profile/                        # page.jsx, profile-client.jsx, action.js
+│   │   ├── daftardokter/page.jsx           # Direktori dokter publik
+│   │   ├── globals.css                     # CSS global & Tailwind
+│   │   ├── layout.jsx                      # Root layout & metadata
+│   │   └── page.jsx                        # Landing page
 │   │
 │   ├── components/                         # Komponen UI reusable
-│   │   ├── admin/
-│   │   │   ├── AnalyticsReportTab.jsx      # Tab laporan & analitik operasional (Admin)
-│   │   │   ├── PoliManagementTab.jsx       # Tab CRUD manajemen poliklinik (Admin)
-│   │   │   └── UserManagementTab.jsx       # Tab CRUD, filter, & sorting pengguna (Admin)
-│   │   ├── dokter/
-│   │   │   └── ScheduleManagementTab.jsx   # Tab CRUD jadwal praktik dokter
-│   │   ├── ConfirmModal.jsx                # Modal konfirmasi penghapusan data
-│   │   ├── DoctorCard.jsx                  # Kartu profil dokter dengan foto & fallback inisial
-│   │   ├── DoctorDirectory.jsx             # Filter poliklinik & direktori dokter di beranda
-│   │   ├── Footer.jsx                      # Footer informasi alamat, navigasi, kontak, & jam besuk
-│   │   ├── Navbar.jsx                      # Navigasi atas responsif dengan indikator aktif
-│   │   └── StatusBadge.jsx                 # Lencana warna status janji temu & resep farmasi
+│   │   ├── admin/                          # Analytics, User Management, Poli Management
+│   │   ├── dashboard/                      # DashboardNav, DashboardTopbar
+│   │   ├── dokter/                         # ScheduleManagementTab
+│   │   ├── shared/                         # EmptyState, FeedbackAlert, MedicalRecordCard, dll.
+│   │   ├── ui/                             # Komponen dasar shadcn/ui
+│   │   ├── ConfirmModal.jsx
+│   │   ├── DataPagination.jsx
+│   │   ├── DoctorCard.jsx
+│   │   ├── DoctorDirectory.jsx
+│   │   ├── Footer.jsx
+│   │   ├── Navbar.jsx
+│   │   ├── ProfileMenu.jsx
+│   │   └── StatusBadge.jsx
 │   │
-│   ├── lib/                                # Utilitas inti aplikasi
-│   │   ├── actions/result.js               # Wrapper hasil Server Action ({ ok, ... })
-│   │   ├── api/guard.js                    # Guard requireUser / requireRole
-│   │   ├── api/response.js                 # Helper response & ApiError
-│   │   ├── services/                       # Logika bisnis & query database per modul
-│   │   ├── constants.js                    # Konstanta aplikasi (hari praktik, dsb.)
-│   │   ├── db.js                           # Konfigurasi connection pool PostgreSQL (pg)
-│   │   ├── format.js                       # Helper format tanggal & waktu
-│   │   ├── printMedicalRecord.js           # Utilitas cetak / ekspor rekam medis & resep ke PDF
-│   │   ├── roles.js                        # Definisi peran & path dashboard
-│   │   └── session.js                      # getCurrentUser & requirePageUser
+│   ├── fonts/                              # Font Geist (lokal)
+│   │
+│   ├── hooks/
+│   │   ├── useDashboardTab.js              # Sinkronisasi tab dashboard dengan query string
+│   │   ├── usePagination.js                # Pagination generik
+│   │   └── use-mobile.js                   # Deteksi viewport mobile
+│   │
+│   ├── lib/
+│   │   ├── actions/                        # Implementasi Server Action per domain
+│   │   │   ├── appointments.js
+│   │   │   ├── revalidate.js
+│   │   │   └── result.js
+│   │   ├── api/
+│   │   │   ├── guard.js                    # requireUser / requireRole
+│   │   │   └── response.js                 # ApiError, apiRoute, helper response
+│   │   ├── auth/
+│   │   │   └── loginRateLimit.js           # Rate limiter login in-memory
+│   │   ├── db/
+│   │   │   └── transaction.js              # Helper transaksi PostgreSQL
+│   │   ├── domain/                         # Logika bisnis murni (tanpa I/O)
+│   │   │   ├── appointments.js
+│   │   │   └── schedules.js
+│   │   ├── errors/
+│   │   │   └── pg.js                       # Pemetaan error PostgreSQL ke pesan ramah
+│   │   ├── repositories/                   # Query database per entitas
+│   │   │   ├── appointments.js
+│   │   │   ├── doctors.js
+│   │   │   ├── medicines.js
+│   │   │   └── polis.js
+│   │   ├── services/                       # Orkestrasi logika bisnis + validasi
+│   │   │   ├── appointments.js
+│   │   │   ├── medicalRecords.js
+│   │   │   ├── medicines.js
+│   │   │   ├── passwords.js
+│   │   │   ├── polis.js
+│   │   │   ├── prescriptions.js
+│   │   │   ├── profile.js
+│   │   │   ├── schedules.js
+│   │   │   └── users.js
+│   │   ├── constants.js                    # Konstanta aplikasi & keamanan
+│   │   ├── dashboardTabs.js                # Definisi tab per peran
+│   │   ├── db.js                           # Connection pool PostgreSQL
+│   │   ├── format.js                       # Format tanggal & waktu
+│   │   ├── printMedicalRecord.js           # Cetak / ekspor rekam medis & resep
+│   │   ├── roles.js                        # Peran & path dashboard
+│   │   ├── session.js                      # getCurrentUser & requirePageUser
+│   │   └── utils.js                        # cn() helper
 │   │
 │   ├── auth.config.js                      # Konfigurasi NextAuth edge-safe (JWT callbacks)
-│   ├── auth.js                             # NextAuth Credentials provider + verifikasi bcrypt
-│   └── proxy.js                       # Proteksi rute otomatis & redirect berbasis peran
+│   ├── auth.js                             # Credentials provider + rate limit + bcrypt
+│   └── proxy.js                            # Proteksi rute & redirect berbasis peran
 │
-├── .env.example                            # Template variabel lingkungan (disalin ke .env.local)
-├── .gitignore                              # Daftar file/folder yang tidak dilacak Git (.env.local, dll.)
-├── eslint.config.mjs                       # Konfigurasi ESLint
-├── jsconfig.json                           # Konfigurasi path alias (@/* -> ./src/*)
-├── next.config.mjs                         # Konfigurasi Next.js
-├── package-lock.json                       # Lockfile versi dependensi NPM
-├── package.json                            # Daftar dependensi & skrip NPM
-└── README.md                               # Dokumentasi proyek GuseoCare
+├── .env.example
+├── .gitignore
+├── eslint.config.mjs
+├── jsconfig.json
+├── next.config.mjs                         # Security headers
+├── package-lock.json
+├── package.json
+└── README.md
 ```
 
 ## Ringkasan Skema Database (`database/schema.sql`)
 
 | Tabel | Deskripsi |
 | ----- | ----- |
-| `users` | Menyimpan akun `admin`, `dokter`, dan `pasien` beserta password ter-hash. |
+| `users` | Akun `admin`, `dokter`, dan `pasien` beserta password ter-hash dan `token_version` untuk invalidasi sesi. |
 | `polis` | Daftar unit poliklinik rumah sakit. |
 | `doctor_profiles` | Profil tambahan dokter (`poli_id`, `bio`) yang terhubung ke `users` dan `polis` (`ON DELETE RESTRICT`). |
 | `schedules` | Slot jadwal praktik dokter berdurasi tetap 30 menit per hari. |
@@ -201,19 +234,50 @@ psql -U postgres -d guseocare -f database/schema.sql
 npm run seed
 ```
 
+> `database/schema.sql` sudah mencakup seluruh perubahan terbaru, termasuk kolom `users.token_version`. Untuk database lama yang sudah berjalan, jalankan penyesuaian berikut satu kali:
+>
+> ```bash
+> psql -U postgres -d guseocare -f database/migrations/001_align_schema.sql
+> ```
+
 > Skrip `npm run seed` membaca variabel dari `.env.local` melalui `node --env-file=.env.local`.
 
-### 5. Jalankan Aplikasi (Mode Pengembangan)
+### 5. Jalankan Aplikasi
+
+Mode pengembangan:
 
 ```bash
 npm run dev
 ```
 
+Mode produksi:
+
+```bash
+npm run build
+npm start
+```
+
 Buka browser dan akses **`http://localhost:3000`**.
+
+### 6. Pemeriksaan Kode
+
+```bash
+npm run lint
+```
 
 ## Arsitektur Data
 
-Halaman memakai **Server Components** untuk mengambil data awal langsung dari database melalui *service layer* (`src/lib/services`), sehingga tidak ada *client-side fetch* untuk data halaman. Mutasi data dilakukan melalui **Server Actions** (`src/app/actions`) yang memvalidasi sesi/peran, memanggil service, lalu `revalidatePath`. Route handler API hanya disisakan untuk kebutuhan autentikasi.
+Halaman memakai **Server Components** (`page.jsx`) untuk mengambil data awal langsung dari database melalui *service layer* (`src/lib/services`), lalu meneruskannya ke komponen klien (`*-client.jsx`) untuk interaksi. Mutasi data dilakukan melalui **Server Actions** yang didefinisikan di `action.js` pada masing-masing folder rute, yang menipiskan (*thin wrapper*) implementasi di `src/lib/actions`.
+
+Alur lapisan:
+
+1. **Route** (`page.jsx`, `action.js`, `*-client.jsx`) — UI, validasi sesi, dan revalidate.
+2. **Service** (`src/lib/services`) — validasi input, aturan bisnis, orkestrasi transaksi.
+3. **Repository** (`src/lib/repositories`) — query SQL per entitas.
+4. **Domain** (`src/lib/domain`) — logika murni yang dapat diuji tanpa database.
+5. **Database** (`src/lib/db.js`, `src/lib/db/transaction.js`) — connection pool & transaksi.
+
+Route handler API hanya disisakan untuk kebutuhan autentikasi.
 
 ### Route Handler Autentikasi
 
